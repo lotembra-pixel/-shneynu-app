@@ -1,6 +1,14 @@
 'use strict';
 // ════════════════════════════════════════════════════════════════════════════
 // שנינו — שרת API (Express + Firebase Admin) · לטם מחוליה, 2026
+//
+// עקרונות:
+//  • אין הרשמה עצמית. רק המנהלת (ADMIN_EMAIL) פותחת חשבונות לאמהות.
+//  • בן/בת זוג נרשמים רק עם קוד הזמנה של אמא, והאמא מאשרת.
+//  • כניסה ממכשיר חדש מנתקת את המכשיר הקודם.
+//  • החשבון פעיל עד 3 חודשים אחרי תאריך הלידה.
+//  • מידע רפואי לא נשמר בשרת — רק בטלפון של המשתמשת.
+//    בשרת נשמרים רק: שם, אימייל, תאריך לידה משוער, מספר עוברים, חיבור לשותף.
 // ════════════════════════════════════════════════════════════════════════════
 const express   = require('express');
 const admin     = require('firebase-admin');
@@ -9,9 +17,9 @@ const crypto    = require('crypto');
 
 const app = express();
 app.set('trust proxy', 1);                       // Vercel עובד מאחורי proxy
-app.use(express.json({ limit: '1.5mb' }));       // תמונות מסמכים מכווצות
+app.use(express.json({ limit: '100kb' }));
 
-// ── Firebase Admin init ──────────────────────────────────────────────────────
+// ── Firebase Admin init ─────────────────────────────────────────────────────
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert({
@@ -24,12 +32,18 @@ if (!admin.apps.length) {
 const db   = admin.firestore();
 const auth = admin.auth();
 const TS   = () => admin.firestore.FieldValue.serverTimestamp();
+const DEL  = () => admin.firestore.FieldValue.delete();
 const userRef = uid => db.collection('users').doc(uid);
 
-// ── Rate limiting ────────────────────────────────────────────────────────────
+const ADMIN_EMAILS = (process.env.ADMIN_EMAIL || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+const isAdminEmail = email => !!email && ADMIN_EMAILS.includes(String(email).toLowerCase());
+
+const DAY = 864e5;
+const ACCESS_AFTER_DUE_DAYS = 92;                // ~3 חודשים אחרי הלידה
+
+// ── Rate limiting ───────────────────────────────────────────────────────────
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 30 }));
-app.use('/api/partner/join', rateLimit({ windowMs: 15 * 60 * 1000, max: 15 }));
 
 // ── CORS (same-origin on Vercel; needed only for local dev) ─────────────────
 app.use((req, res, next) => {
@@ -40,20 +54,71 @@ app.use((req, res, next) => {
   next();
 });
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
+// ── Helpers ─────────────────────────────────────────────────────────────────
 const str = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
 const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isEmail = v => typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const dateMs = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const isoOf = ms => new Date(ms).toISOString().slice(0, 10);
+
+// סיסמה קריאה: בלי 0/O ו-1/l שמתבלבלים
+const PW_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
+const newPassword = () => Array.from(crypto.randomBytes(8), b => PW_ABC[b % PW_ABC.length]).join('');
+
+// עד מתי החשבון פעיל (ISO). null = עוד לא נקבע תאריך לידה → פעיל.
+// lockedDue = תאריך הלידה הראשון שהוזן. אפשר לעדכן תאריך, אבל התוקף לא יזוז יותר מ-30 יום קדימה.
+function accessEnd(u) {
+  if (u.accessUntil) return u.accessUntil;                      // הארכה ידנית של המנהלת
+  const due = u.dueDate && isDate(u.dueDate) ? dateMs(u.dueDate) : null;
+  if (!due) return null;
+  const locked = u.lockedDue && isDate(u.lockedDue) ? dateMs(u.lockedDue) : due;
+  return isoOf(Math.min(due, locked + 30 * DAY) + ACCESS_AFTER_DUE_DAYS * DAY);
+}
+const isExpired = u => { const e = accessEnd(u); return !!e && dateMs(e) + DAY < Date.now(); };
+
+// בודק אם לחשבון מותר להשתמש באפליקציה. מחזיר הודעת שגיאה או null.
+async function accessProblem(uid, email, data) {
+  if (isAdminEmail(email)) return null;
+  const u = data || (await userRef(uid).get()).data() || {};
+  if (u.disabled) return { status: 403, code: 'DISABLED', error: 'החשבון הושהה. לפרטים — פני ללטם.' };
+  if (u.role === 'partner') {
+    if (!u.partnerUid) return null;                               // עוד לא מחובר — יכול רק להמתין לאישור
+    const mom = (await userRef(u.partnerUid).get()).data() || {};
+    if (mom.disabled || isExpired(mom)) return { status: 403, code: 'EXPIRED', error: 'תקופת השימוש באפליקציה הסתיימה 💛' };
+    return null;
+  }
+  if (isExpired(u)) return { status: 403, code: 'EXPIRED', error: 'תקופת השימוש באפליקציה הסתיימה 💛' };
+  return null;
+}
 
 async function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const token  = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'נדרשת התחברות' });
   try {
-    req.user = await auth.verifyIdToken(token);
+    req.user = await auth.verifyIdToken(token, true);          // true = בודק גם ניתוק ממכשיר אחר
+  } catch (e) {
+    if (e.code === 'auth/id-token-revoked')
+      return res.status(401).json({ error: 'נכנסו לחשבון הזה ממכשיר אחר', code: 'REVOKED' });
+    if (e.code === 'auth/user-disabled')
+      return res.status(403).json({ error: 'החשבון הושהה', code: 'DISABLED' });
+    return res.status(401).json({ error: 'החיבור פג — מתחברים מחדש' });
+  }
+  try {
+    const snap = await userRef(req.user.uid).get();
+    req.profile = snap.exists ? snap.data() : {};
+    req.isAdmin = isAdminEmail(req.user.email);
+    const p = await accessProblem(req.user.uid, req.user.email, req.profile);
+    if (p) return res.status(p.status).json({ error: p.error, code: p.code });
     next();
   } catch {
-    res.status(401).json({ error: 'החיבור פג — מתחברים מחדש' });
+    res.status(500).json({ error: 'שגיאת שרת' });
   }
+}
+
+function adminOnly(req, res, next) {
+  if (!req.isAdmin) return res.status(403).json({ error: 'אין הרשאה' });
+  next();
 }
 
 const AUTH_MSGS = {
@@ -61,7 +126,7 @@ const AUTH_MSGS = {
   EMAIL_NOT_FOUND:             'לא נמצא חשבון עם האימייל הזה',
   INVALID_EMAIL:               'כתובת האימייל אינה תקינה',
   INVALID_LOGIN_CREDENTIALS:   'אימייל או סיסמה שגויים',
-  USER_DISABLED:               'החשבון הושהה',
+  USER_DISABLED:               'החשבון הושהה. לפרטים — פני ללטם.',
   TOO_MANY_ATTEMPTS_TRY_LATER: 'יותר מדי ניסיונות — נסי שוב בעוד כמה דקות',
 };
 
@@ -81,41 +146,64 @@ async function signInWithPassword(email, password) {
 // ════════════════════════════════════════════════════════════════════════════
 // AUTH
 // ════════════════════════════════════════════════════════════════════════════
-app.post('/api/auth/register', async (req, res) => {
-  const name = str(req.body.name, 100), email = str(req.body.email, 200);
-  const password = typeof req.body.password === 'string' ? req.body.password : '';
-  const role = req.body.role === 'partner' ? 'partner' : 'mom';
-  if (!name)  return res.status(400).json({ error: 'נא להזין שם' });
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'כתובת אימייל לא תקינה' });
-  if (password.length < 6 || password.length > 128) return res.status(400).json({ error: 'סיסמה של 6 תווים לפחות' });
-  try {
-    const u = await auth.createUser({ email, password, displayName: name });
-    await userRef(u.uid).set({ fullName: name, email, role, createdAt: TS() });
-    const t = await signInWithPassword(email, password);
-    res.json({ token: t.idToken, refreshToken: t.refreshToken, uid: u.uid });
-  } catch (e) {
-    const msgs = {
-      'auth/email-already-exists': 'האימייל כבר רשום — נסי להתחבר',
-      'auth/invalid-email':        'כתובת האימייל אינה תקינה',
-      'auth/weak-password':        'הסיסמה חלשה מדי',
-    };
-    res.status(400).json({ error: msgs[e.code] || 'שגיאה ביצירת החשבון' });
-  }
-});
 
+// כניסה. מכשיר אחד בלבד: כל כניסה מנתקת את כל המכשירים האחרים (חוץ מהמנהלת).
 app.post('/api/auth/login', async (req, res) => {
   const email = str(req.body.email, 200);
   const password = typeof req.body.password === 'string' ? req.body.password.slice(0, 128) : '';
   if (!email || !password) return res.status(400).json({ error: 'נא למלא אימייל וסיסמה' });
   try {
-    const t = await signInWithPassword(email, password);
-    res.json({ token: t.idToken, refreshToken: t.refreshToken, uid: t.localId });
+    let t = await signInWithPassword(email, password);             // קודם מוודאים שהסיסמה נכונה
+    const uid = t.localId;
+    const p = await accessProblem(uid, email);
+    if (p) return res.status(p.status).json({ error: p.error, code: p.code });
+    if (!isAdminEmail(email)) {
+      await auth.revokeRefreshTokens(uid);                          // מנתק את המכשיר הקודם
+      await new Promise(r => setTimeout(r, 1100));                  // הניתוק נמדד בשניות — מחכים שנייה
+      t = await signInWithPassword(email, password);                // טוקן חדש, אחרי הניתוק
+    }
+    userRef(uid).set({ lastLoginAt: TS() }, { merge: true }).catch(() => {});
+    res.json({ token: t.idToken, refreshToken: t.refreshToken, uid });
   } catch (e) {
-    res.status(401).json({ error: e.message });
+    res.status(401).json({ error: e.message || 'אימייל או סיסמה שגויים' });
   }
 });
 
-// חידוש חיבור — הטוקן של Firebase פג אחרי שעה, כאן מקבלים חדש בלי להתחבר שוב
+// הרשמת בן/בת זוג — רק עם קוד הזמנה תקף של אמא. אחרי ההרשמה האמא מאשרת.
+app.post('/api/auth/register-partner', async (req, res) => {
+  const code = str(req.body.code, 10)?.toUpperCase();
+  const name = str(req.body.name, 100), email = str(req.body.email, 200);
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (!code) return res.status(400).json({ error: 'נא להזין את קוד ההזמנה' });
+  if (!name) return res.status(400).json({ error: 'נא להזין שם' });
+  if (!isEmail(email)) return res.status(400).json({ error: 'כתובת אימייל לא תקינה' });
+  if (password.length < 6 || password.length > 128) return res.status(400).json({ error: 'סיסמה של 6 תווים לפחות' });
+  try {
+    const c = await db.collection('partnerCodes').doc(code).get();
+    if (!c.exists || c.data().expiresAt < Date.now()) return res.status(400).json({ error: 'הקוד לא תקין או שפג תוקפו — בקשו ממנה קוד חדש' });
+    const { ownerUid, ownerName } = c.data();
+    const mom = (await userRef(ownerUid).get()).data() || {};
+    if (mom.partnerUid) return res.status(400).json({ error: 'לחשבון הזה כבר מחובר/ת שותף/ה' });
+    if (mom.disabled || isExpired(mom)) return res.status(400).json({ error: 'החשבון של בת הזוג לא פעיל' });
+
+    let u;
+    try { u = await auth.createUser({ email, password, displayName: name }); }
+    catch (e) {
+      const msgs = { 'auth/email-already-exists': 'האימייל כבר רשום — היכנס/י עם הסיסמה שלך', 'auth/invalid-email': 'כתובת האימייל אינה תקינה' };
+      return res.status(400).json({ error: msgs[e.code] || 'שגיאה ביצירת החשבון' });
+    }
+    await userRef(u.uid).set({ fullName: name, email, role: 'partner', pendingWith: ownerUid, pendingWithName: ownerName || '', createdAt: TS() });
+    await userRef(ownerUid).set({ pendingPartner: { uid: u.uid, name, email, at: Date.now() } }, { merge: true });
+    await db.collection('partnerCodes').doc(code).delete().catch(() => {});
+    await userRef(ownerUid).set({ inviteCode: DEL() }, { merge: true });
+    const t = await signInWithPassword(email, password);
+    res.json({ token: t.idToken, refreshToken: t.refreshToken, uid: u.uid });
+  } catch {
+    res.status(500).json({ error: 'שגיאה בהרשמה' });
+  }
+});
+
+// חידוש חיבור — הטוקן של Firebase פג אחרי שעה. אם נכנסו ממכשיר אחר — החידוש נכשל.
 app.post('/api/auth/refresh', async (req, res) => {
   const rt = str(req.body.refreshToken, 2000);
   if (!rt) return res.status(400).json({ error: 'חסר טוקן' });
@@ -125,7 +213,12 @@ app.post('/api/auth/refresh', async (req, res) => {
       body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: rt }).toString(),
     });
     const d = await r.json();
-    if (!r.ok) return res.status(401).json({ error: 'החיבור פג — מתחברים מחדש' });
+    if (!r.ok) {
+      const m = d.error?.message || '';
+      if (m.includes('TOKEN_EXPIRED')) return res.status(401).json({ error: 'נכנסו לחשבון הזה ממכשיר אחר', code: 'REVOKED' });
+      if (m.includes('USER_DISABLED')) return res.status(403).json({ error: 'החשבון הושהה', code: 'DISABLED' });
+      return res.status(401).json({ error: 'החיבור פג — מתחברים מחדש' });
+    }
     res.json({ token: d.id_token, refreshToken: d.refresh_token });
   } catch {
     res.status(500).json({ error: 'שגיאת שרת' });
@@ -133,49 +226,40 @@ app.post('/api/auth/refresh', async (req, res) => {
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// PROFILE
+// PROFILE — רק מה שחייב להיות בשרת. כל השאר נשמר בטלפון.
 // ════════════════════════════════════════════════════════════════════════════
-const PROFILE_FIELDS = {
-  fullName: 100, fund: 30, doctor: 100, clinic: 100, babies: 30, firstPreg: 30,
-  phone: 30, ecname: 100, ecphone: 30, birthpref: 1000, hospital: 100,
-};
-const PRIVATE_FIELDS = { idnum: 20, bloodtype: 10, allergies: 500, prevpreg: 300, conds: 500, weight: 10, height: 10 };
-
-app.get('/api/profile', authenticate, async (req, res) => {
-  try {
-    const [doc, priv] = await Promise.all([
-      userRef(req.user.uid).get(),
-      userRef(req.user.uid).collection('medical').doc('private').get(),
-    ]);
-    const data = doc.exists ? doc.data() : {};
-    delete data.createdAt; delete data.updatedAt;
-    res.json({ ...data, ...(priv.exists ? priv.data() : {}), uid: req.user.uid, email: req.user.email });
-  } catch {
-    res.status(500).json({ error: 'שגיאה בטעינת הפרופיל' });
-  }
+app.get('/api/profile', authenticate, (req, res) => {
+  const d = { ...req.profile };
+  ['createdAt', 'updatedAt', 'lastLoginAt', 'lockedDue', 'accessUntil', 'termsAcceptedAt', 'marketingAt'].forEach(k => delete d[k]);
+  res.json({ ...d, uid: req.user.uid, email: req.user.email, isAdmin: req.isAdmin, accessEnd: accessEnd(req.profile) });
 });
 
 app.put('/api/profile', authenticate, async (req, res) => {
-  const pub = {}, priv = {};
-  for (const [k, max] of Object.entries(PROFILE_FIELDS)) if (req.body[k] !== undefined) pub[k] = str(String(req.body[k]), max);
-  for (const [k, max] of Object.entries(PRIVATE_FIELDS)) if (req.body[k] !== undefined) priv[k] = str(String(req.body[k]), max);
+  const pub = {};
+  const name = str(req.body.fullName, 100);
+  if (req.body.fullName !== undefined) { if (!name) return res.status(400).json({ error: 'נא להזין שם' }); pub.fullName = name; }
+  if (req.body.babies !== undefined) pub.babies = str(String(req.body.babies), 30) || '';
   if (req.body.dueDate !== undefined) {
-    if (req.body.dueDate && !isDate(req.body.dueDate)) return res.status(400).json({ error: 'תאריך לא תקין' });
-    pub.dueDate = req.body.dueDate || '';
+    const v = req.body.dueDate;
+    if (v && !isDate(v)) return res.status(400).json({ error: 'תאריך לא תקין' });
+    if (v) {
+      const diff = (dateMs(v) - Date.now()) / DAY;
+      if (diff > 290 || diff < -60) return res.status(400).json({ error: 'תאריך הלידה לא נראה הגיוני' });
+      if (!req.profile.lockedDue) pub.lockedDue = v;
+    }
+    pub.dueDate = v || '';
   }
   if (req.body.onboarded === true) pub.onboarded = true;
-  if (req.body.share && typeof req.body.share === 'object') {
-    pub.share = { meds: !!req.body.share.meds, docs: !!req.body.share.docs, journal: !!req.body.share.journal };
-  }
-  if (Array.isArray(req.body.meds)) {
-    priv.meds = req.body.meds.slice(0, 15).map(m => ({
-      name: str(m?.name, 60) || '',
-      time: /^\d{2}:\d{2}$/.test(m?.time || '') ? m.time : '08:00',
-    })).filter(m => m.name);
+  // אישור תנאי שימוש ומדיניות פרטיות — נשמרים גרסה ותאריך, כהוכחה להסכמה
+  // הסכמה לדיוור (לא חובה). נשמר גם מתי — כדי להוכיח הסכמה, ולאפשר הסרה בכל עת.
+  if (req.body.marketing !== undefined) { pub.marketingOptIn = req.body.marketing === true; pub.marketingAt = TS(); }
+  if (req.body.acceptTerms !== undefined) {
+    const v = str(String(req.body.acceptTerms), 20);
+    if (!v) return res.status(400).json({ error: 'גרסה לא תקינה' });
+    pub.termsVersion = v; pub.termsAcceptedAt = TS();
   }
   try {
     await userRef(req.user.uid).set({ ...pub, updatedAt: TS() }, { merge: true });
-    if (Object.keys(priv).length) await userRef(req.user.uid).collection('medical').doc('private').set(priv, { merge: true });
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: 'שגיאה בשמירה' });
@@ -183,122 +267,7 @@ app.put('/api/profile', authenticate, async (req, res) => {
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// DAILY — בעיטות, מים ותרופות לפי יום
-// ════════════════════════════════════════════════════════════════════════════
-app.get('/api/daily/:date', authenticate, async (req, res) => {
-  if (!isDate(req.params.date)) return res.status(400).json({ error: 'תאריך לא תקין' });
-  try {
-    const d = await userRef(req.user.uid).collection('daily').doc(req.params.date).get();
-    res.json(d.exists ? d.data() : { kicks: 0, water: 0, medsTaken: [] });
-  } catch {
-    res.status(500).json({ error: 'שגיאה בטעינה' });
-  }
-});
-
-app.put('/api/daily/:date', authenticate, async (req, res) => {
-  if (!isDate(req.params.date)) return res.status(400).json({ error: 'תאריך לא תקין' });
-  const n = v => Math.max(0, Math.min(200, parseInt(v) || 0));
-  const data = {};
-  if (req.body.kicks !== undefined) data.kicks = n(req.body.kicks);
-  if (req.body.water !== undefined) data.water = n(req.body.water);
-  if (Array.isArray(req.body.medsTaken)) data.medsTaken = req.body.medsTaken.slice(0, 15).map(x => str(String(x), 60));
-  try {
-    await userRef(req.user.uid).collection('daily').doc(req.params.date).set(data, { merge: true });
-    res.json({ ok: true });
-  } catch {
-    res.status(500).json({ error: 'שגיאה בשמירה' });
-  }
-});
-
-// ════════════════════════════════════════════════════════════════════════════
-// DOCS — תיק רפואי: תמונה + ערכים שהמשתמשת מקלידה בעצמה (בלי "ניתוח" מומצא)
-// ════════════════════════════════════════════════════════════════════════════
-app.get('/api/docs', authenticate, async (req, res) => {
-  try {
-    const snap = await userRef(req.user.uid).collection('docs').orderBy('date', 'desc').limit(100).get();
-    res.json(snap.docs.map(d => { const x = d.data(); const hasImage = !!x.image; delete x.image; return { ...x, hasImage }; }));
-  } catch {
-    res.status(500).json({ error: 'שגיאה בטעינת התיק' });
-  }
-});
-
-app.get('/api/docs/:id/image', authenticate, async (req, res) => {
-  try {
-    const d = await userRef(req.user.uid).collection('docs').doc(String(req.params.id).slice(0, 40)).get();
-    if (!d.exists) return res.status(404).json({ error: 'לא נמצא' });
-    res.json({ image: d.data().image || null });
-  } catch {
-    res.status(500).json({ error: 'שגיאה' });
-  }
-});
-
-app.post('/api/docs', authenticate, async (req, res) => {
-  const title = str(req.body.title, 100);
-  if (!title) return res.status(400).json({ error: 'נא לתת שם לבדיקה' });
-  const image = typeof req.body.image === 'string' && req.body.image.startsWith('data:image/') ? req.body.image : null;
-  if (image && image.length > 1_000_000) return res.status(400).json({ error: 'התמונה גדולה מדי' });
-  const values = Array.isArray(req.body.values) ? req.body.values.slice(0, 20).map(v => ({
-    label: str(v?.label, 60) || '', val: str(v?.val, 40) || '',
-  })).filter(v => v.label && v.val) : [];
-  const id = String(Date.now());
-  try {
-    await userRef(req.user.uid).collection('docs').doc(id).set({
-      id, title, values, image,
-      date: isDate(req.body.date) ? req.body.date : new Date().toISOString().slice(0, 10),
-      note: str(req.body.note, 1000) || '',
-      createdAt: TS(),
-    });
-    res.json({ ok: true, id });
-  } catch {
-    res.status(500).json({ error: 'שגיאה בשמירה' });
-  }
-});
-
-app.delete('/api/docs/:id', authenticate, async (req, res) => {
-  try {
-    await userRef(req.user.uid).collection('docs').doc(String(req.params.id).slice(0, 40)).delete();
-    res.json({ ok: true });
-  } catch {
-    res.status(500).json({ error: 'שגיאה במחיקה' });
-  }
-});
-
-// ════════════════════════════════════════════════════════════════════════════
-// JOURNAL
-// ════════════════════════════════════════════════════════════════════════════
-app.get('/api/journal', authenticate, async (req, res) => {
-  try {
-    const snap = await userRef(req.user.uid).collection('journal').orderBy('id', 'desc').limit(100).get();
-    res.json(snap.docs.map(d => d.data()));
-  } catch {
-    res.status(500).json({ error: 'שגיאה בטעינת היומן' });
-  }
-});
-
-app.post('/api/journal', authenticate, async (req, res) => {
-  const text = str(req.body.text, 5000);
-  if (!text) return res.status(400).json({ error: 'היומן ריק' });
-  const id = Date.now();
-  const week = parseInt(req.body.week) || 0;
-  try {
-    await userRef(req.user.uid).collection('journal').doc(String(id)).set({ id, text, week, createdAt: TS() });
-    res.json({ ok: true, id });
-  } catch {
-    res.status(500).json({ error: 'שגיאה בשמירה' });
-  }
-});
-
-app.delete('/api/journal/:id', authenticate, async (req, res) => {
-  try {
-    await userRef(req.user.uid).collection('journal').doc(String(req.params.id).slice(0, 40)).delete();
-    res.json({ ok: true });
-  } catch {
-    res.status(500).json({ error: 'שגיאה במחיקה' });
-  }
-});
-
-// ════════════════════════════════════════════════════════════════════════════
-// PARTNER — קוד הזמנה + אישור של האמא. בלי אישור אין חיבור ואין גישה לנתונים.
+// PARTNER — קוד הזמנה + אישור של האמא.
 // ════════════════════════════════════════════════════════════════════════════
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(crypto.randomBytes(6), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -306,13 +275,13 @@ const newCode = () => Array.from(crypto.randomBytes(6), b => CODE_ABC[b % CODE_A
 // האמא יוצרת קוד (תקף 7 ימים) ושולחת לשותף בוואטסאפ
 app.post('/api/partner/code', authenticate, async (req, res) => {
   try {
-    const me = await userRef(req.user.uid).get();
-    if (me.data()?.role === 'partner') return res.status(400).json({ error: 'רק חשבון של אמא יכול להזמין' });
-    const old = me.data()?.inviteCode;
-    if (old) await db.collection('partnerCodes').doc(old).delete().catch(() => {});
+    const me = req.profile;
+    if (me.role === 'partner') return res.status(400).json({ error: 'רק חשבון של אמא יכול להזמין' });
+    if (me.partnerUid) return res.status(400).json({ error: 'כבר מחובר/ת שותף/ה' });
+    if (me.inviteCode) await db.collection('partnerCodes').doc(me.inviteCode).delete().catch(() => {});
     const code = newCode();
     await db.collection('partnerCodes').doc(code).set({
-      ownerUid: req.user.uid, ownerName: me.data()?.fullName || '',
+      ownerUid: req.user.uid, ownerName: me.fullName || '',
       expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
     });
     await userRef(req.user.uid).set({ inviteCode: code }, { merge: true });
@@ -322,42 +291,20 @@ app.post('/api/partner/code', authenticate, async (req, res) => {
   }
 });
 
-// השותף מזין קוד → נוצרת בקשה שממתינה לאישור של האמא
-app.post('/api/partner/join', authenticate, async (req, res) => {
-  const code = str(req.body.code, 10)?.toUpperCase();
-  if (!code) return res.status(400).json({ error: 'נא להזין קוד' });
-  try {
-    const c = await db.collection('partnerCodes').doc(code).get();
-    if (!c.exists || c.data().expiresAt < Date.now()) return res.status(400).json({ error: 'הקוד לא תקין או שפג תוקפו' });
-    const { ownerUid, ownerName } = c.data();
-    if (ownerUid === req.user.uid) return res.status(400).json({ error: 'זה הקוד שלך 🙂' });
-    const me = await userRef(req.user.uid).get();
-    await userRef(ownerUid).set({
-      pendingPartner: { uid: req.user.uid, name: me.data()?.fullName || '', email: req.user.email || '', at: Date.now() },
-    }, { merge: true });
-    await userRef(req.user.uid).set({ role: 'partner', pendingWith: ownerUid, pendingWithName: ownerName }, { merge: true });
-    res.json({ ok: true, ownerName });
-  } catch {
-    res.status(500).json({ error: 'שגיאה בחיבור' });
-  }
-});
-
-// האמא מאשרת או דוחה
+// האמא מאשרת או דוחה. בדחייה — חשבון השותף נמחק (הוא נוצר רק בשביל החיבור הזה).
 app.post('/api/partner/respond', authenticate, async (req, res) => {
   try {
     const meRef = userRef(req.user.uid);
-    const me = (await meRef.get()).data() || {};
+    const me = req.profile;
     const p = me.pendingPartner;
     if (!p) return res.status(400).json({ error: 'אין בקשה ממתינה' });
-    const del = admin.firestore.FieldValue.delete();
     if (req.body.approve === true) {
-      await meRef.set({ partnerUid: p.uid, partnerName: p.name, pendingPartner: del, inviteCode: del,
-        share: me.share || { meds: false, docs: false, journal: false } }, { merge: true });
-      await userRef(p.uid).set({ partnerUid: req.user.uid, partnerName: me.fullName || '', pendingWith: del, pendingWithName: del }, { merge: true });
-      if (me.inviteCode) await db.collection('partnerCodes').doc(me.inviteCode).delete().catch(() => {});
+      await meRef.set({ partnerUid: p.uid, partnerName: p.name, pendingPartner: DEL() }, { merge: true });
+      await userRef(p.uid).set({ partnerUid: req.user.uid, partnerName: me.fullName || '', pendingWith: DEL(), pendingWithName: DEL() }, { merge: true });
     } else {
-      await meRef.set({ pendingPartner: del }, { merge: true });
-      await userRef(p.uid).set({ pendingWith: del, pendingWithName: del }, { merge: true });
+      await meRef.set({ pendingPartner: DEL() }, { merge: true });
+      await userRef(p.uid).delete().catch(() => {});
+      await auth.deleteUser(p.uid).catch(() => {});
     }
     res.json({ ok: true });
   } catch {
@@ -365,143 +312,189 @@ app.post('/api/partner/respond', authenticate, async (req, res) => {
   }
 });
 
-// ניתוק — כל אחד מהצדדים יכול
+// ניתוק — כל אחד מהצדדים יכול. חשבון השותף נמחק, ואפשר להזמין מחדש.
 app.post('/api/partner/unlink', authenticate, async (req, res) => {
   try {
-    const me = (await userRef(req.user.uid).get()).data() || {};
-    const del = admin.firestore.FieldValue.delete();
-    await userRef(req.user.uid).set({ partnerUid: del, partnerName: del }, { merge: true });
-    if (me.partnerUid) await userRef(me.partnerUid).set({ partnerUid: del, partnerName: del }, { merge: true });
+    const me = req.profile;
+    const momUid = me.role === 'partner' ? me.partnerUid : req.user.uid;
+    const partnerUid = me.role === 'partner' ? req.user.uid : me.partnerUid;
+    if (momUid) await userRef(momUid).set({ partnerUid: DEL(), partnerName: DEL() }, { merge: true });
+    if (partnerUid) {
+      await userRef(partnerUid).delete().catch(() => {});
+      await auth.deleteUser(partnerUid).catch(() => {});
+    }
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: 'שגיאה' });
   }
 });
 
-// השותף קורא את הנתונים של האמא — רק מה שהיא בחרה לשתף
+// השותף רואה רק מידע כללי: שם, תאריך לידה, מספר עוברים.
 app.get('/api/partner/data', authenticate, async (req, res) => {
   try {
-    const me = (await userRef(req.user.uid).get()).data() || {};
+    const me = req.profile;
     if (me.role !== 'partner' || !me.partnerUid) return res.json({ mom: null });
-    const momRef = userRef(me.partnerUid);
-    const mom = (await momRef.get()).data() || {};
+    const mom = (await userRef(me.partnerUid).get()).data() || {};
     if (mom.partnerUid !== req.user.uid) return res.json({ mom: null });   // החיבור חייב להיות דו-כיווני
-    const share = mom.share || {};
-    const out = { fullName: mom.fullName || '', dueDate: mom.dueDate || '', babies: mom.babies || '',
-      fund: mom.fund || '', doctor: mom.doctor || '', hospital: mom.hospital || '', share };
-    if (share.meds) {
-      const priv = await momRef.collection('medical').doc('private').get();
-      out.meds = priv.exists ? (priv.data().meds || []) : [];
-      const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
-      const d = await momRef.collection('daily').doc(today).get();
-      out.today = d.exists ? d.data() : { kicks: 0, water: 0, medsTaken: [] };
-    }
-    if (share.docs) {
-      const snap = await momRef.collection('docs').orderBy('date', 'desc').limit(30).get();
-      out.docs = snap.docs.map(d => { const x = d.data(); delete x.image; return x; });
-    }
-    if (share.journal) {
-      const snap = await momRef.collection('journal').orderBy('id', 'desc').limit(30).get();
-      out.journal = snap.docs.map(d => d.data());
-    }
-    res.json({ mom: out });
+    res.json({ mom: { fullName: mom.fullName || '', dueDate: mom.dueDate || '', babies: mom.babies || '' } });
   } catch {
-    res.status(500).json({ error: 'שגיאה בטעינת הנתונים' });
+    res.status(500).json({ error: 'שגיאה' });
   }
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// CHAT — Gemini, ואם אין מפתח/תקלה: מאגר תשובות מקומי
+// טינדר שמות — כל אחד מסמן שמות שהוא אוהב. התאמה = שם ששניהם אהבו.
+// (שמות לתינוק אינם מידע רפואי, ולכן נשמרים בשרת כדי שיהיה אפשר להתאים בין שני טלפונים.)
 // ════════════════════════════════════════════════════════════════════════════
-const CHAT_KB = [
-  { kw:['בחילה','בחילות','בחיל'],   ans:'כשיש בחילות — אם את נוטלת תוספים — עדיף לקחת אותם עם אוכל קל 🥐. ג\'ינג\'ר (תה, סוכריות) ידועה כמסייעת. אכלי ארוחות קטנות ותכופות ולא על בטן ריקה.' },
-  { kw:['אכ','לאכ','אוכ','מאכ','תזונה','דיאטה'], ans:'תזונה מצוינת בהריון ✨ מומלץ: אגוזים, טחינה (ברזל ❤️), סלמון (אומגה 3), ירקות כתומים, לחם מחיטה מלאה, קטניות, ביצים. הגוף צריך ברזל, סידן, חומצה פולית ואומגה 3. הימנעי מגבינות רכות לא מפוסטרות ודגים גדולים (טונה גדולה, חרב).' },
-  { kw:['ויטמין','תוסף'],           ans:'ויטמינים חשובים 💊 חומצה פולית מונעת מומים (חיונית בשליש ראשון), ברזל (עדשים, בשר, תרד), סידן (מוצרי חלב, טחינה), ויטמין D (שמש 15 דק\' ביום, סלמון), אומגה 3 (דגים, אגוזי מלך). ויטמין B12 חשוב לצמחוניות.' },
-  { kw:['נשימ','הרגע','רגוע','מדיטציה'], ans:'תרגיל נשימה 4-7-8 🌬️ שאפי 4 שניות, החזיקי 7, נשפי לאט 8 שניות. חזרי 4 פעמים. מרגיע את מערכת העצבים. אפשר גם: מדיטציית מיינדפולנס 10 דקות, יוגה להריון, או הליכה בטבע.' },
-  { kw:['חרד','לחץ','מתח','פחד','דכאון'], ans:'רגשות מעורבים בהריון — נורמלי לגמרי 💛 נסי: נשימות עמוקות, הליכה קצרה, שיחה עם מישהי קרובה, יוגה להריון, כתיבת יומן. תמיכה רגשית חשובה לא פחות מהפיזית. אם מרגישה מוצפת לאורך זמן — יש מי שיכולה לעזור.' },
-  { kw:['שינה','לישון','עייפ','עייפות'], ans:'שינה טובה חיונית 🌙 ישני על הצד השמאלי (עוזר לזרימת דם לתינוק), השתמשי בכרית הריון בין הברכיים, שמרי על שגרת שינה קבועה. הימנעי מקפאין אחרי 14:00. עייפות קיצונית בשליש ראשון ושלישי היא נורמלית לחלוטין.' },
-  { kw:['גב','עמוד שדרה','כאב גב'], ans:'כאבי גב שכיחים מאוד בהריון 💛 נסי: כרית גב בישיבה, שכיבה על הצד השמאלי עם כרית בין הברכיים, הליכות קצרות, יוגה להריון. חממי עם שקית מים חמים. אם הכאב חזק מאוד או קורן לרגל — שוחחי עם הרופאה.' },
-  { kw:['ראש','כאב ראש','מיגרנה'], ans:'כאבי ראש בהריון נפוצים 💛 שתי מים רבים (8+ כוסות ביום), מנוחה בחדר חשוך, קומפרס קר על המצח. ניתן לקחת פרמול — לא אספירין ולא איבופרופן. לכאב ראש חזק פתאומי עם נפיחות בפנים — פני לרופאה.' },
-  { kw:['נפיח','בצקת','רגל','קרסול'], ans:'נפיחות ברגליים שכיחה בשליש שני ושלישי 💛 העלי את הרגליים, הימנעי מישיבה ממושכת (קומי כל שעה), לבשי גרביים תומכות, שתי מים מרובה. קירור עם מים קרים עוזר. נפיחות פתאומית בפנים — פני לרופאה.' },
-  { kw:['שתן','שלפוחית','דלקת','צריבה'], ans:'דלקת שתן שכיחה בהריון ⚕️ שתי הרבה מים, הימנעי מחזקות. אם יש כאב/צריבה בשתן, חום, או כאב גב תחתון — פני לרופאה לטיפול אנטיביוטי מתאים להריון. לא לחכות — עלולה להסתבך.' },
-  { kw:['כאב'],                     ans:'כאבים קלים ומשיכות קלות הם לרוב נורמליים בהריון ✨ הרחם גדל ורצועות מתמתחות. כאבים חזקים, חדים, מלווים בדימום, חום, או כאב ראש עז — פני לרופאה מיד ⚕️' },
-  { kw:['משקל','עלייה במשקל'],       ans:'עלייה במשקל בהריון — תהליך טבעי ובריא 💛 שליש ראשון: 1-2 ק"ג. שליש שני-שלישי: 0.4-0.5 ק"ג לשבוע. סה"כ: 11-16 ק"ג (תלוי במשקל ההתחלתי). אל תצמצמי קלוריות — הגוף שלך עובד קשה!' },
-  { kw:['ברזל','אנמי','פריטין','המוגלובין'], ans:'ברזל חשוב מאוד בהריון 🩸 מזונות עשירים: עדשים, תרד, בשר בקר, טחינה, אגוזי קשיו. לספיגה טובה — אכלי עם ויטמין C (לימון, פלפל, תפוז). הימנעי מקפה/תה שעה לפני ואחרי נטילת ברזל. אנמיה — שכיחה ומטופלת בקלות.' },
-  { kw:['פעיל','ספורט','תרגיל','כושר'], ans:'פעילות גופנית מומלצת 🏃‍♀️ הליכה (30 דקות), שחייה, יוגה להריון, פילאטיס להריון — מצוינות! מסייעות לגב, מצב הרוח, הכנה ללידה. הימנעי מספורט עצים עם סיכון נפילה. הקשיבי לגוף שלך.' },
-  { kw:['בעיט','תנוע','תינוק זז','עיטות'], ans:'בעיטות התינוק הן סימן מצוין 🥰 מרגישים אותן משבוע 18-25. משבוע 28 — מומלץ לספור 10 תנועות תוך שעתיים פעם ביום. פחות תנועה מהרגיל — שכבי על הצד ושתי מים קרים, ואם עדיין פחות — פני לרופאה.' },
-  { kw:['שליש','טרימסטר'],          ans:'כל שליש עולם בפני עצמו ✨ שליש ראשון (1-13): גיבוש האיברים, בחילות נורמליות. שליש שני (14-26): "הזהב" — הכי נוח, אנרגיה חוזרת. שליש שלישי (27-40): הכנה ללידה, הכבדה, קוצר נשימה.' },
-  { kw:['לידה','לחייה','צירים'],     ans:'הכנה ללידה 🏥 שקלי קורס לידה מחודש 7. הכיני תיק לידה משבוע 34-35. דברי עם הרופאה על תוכנית הלידה שלך (אפידורל, לידה טבעית). צירים סדירים כל 5 דקות — פני לבית חולים.' },
-  { kw:['הנקה','שד','חלב'],         ans:'הנקה היא חוויה מיוחדת 🍼 הגוף מתחיל להתכונן כבר בהריון. כדאי: קורס הנקה, לחות ועיסוי עדין. יש יועצות הנקה זמינות אחרי הלידה — אל תהססי לפנות. הנקה היא כישרון נלמד.' },
-  { kw:['סוכרת','גלוקוז','סוכר','GDM'], ans:'בדיקת סוכרת הריון (GDM) — שבוע 24-28 🩸 צום 8 שעות לפני. אם אובחנה סוכרת הריון — דיאטה מותאמת (פחות קמח לבן וסוכר), הליכות אחרי ארוחות, ניטור עצמי. הרוב מנהלות אותה היטב ובלי סיבוכים.' },
-  { kw:['לחץ דם','לחץ עורקי'],      ans:'לחץ דם תקין בהריון: 120/80 או פחות 💊 לחץ גבוה (מעל 140/90) — חשוב לדווח לרופאה. תסמינים מדאיגים: כאב ראש עז, ראייה מטושטשת, נפיחות פתאומית בפנים — פני מיד.' },
-  { kw:['בחוק','חוקת','עצירות'],    ans:'עצירות שכיחה בהריון 🌿 נסי: 8-10 כוסות מים ביום, סיבים תזונתיים (שזיפים, תמרים, פירות, קטניות), הליכות בוקר. תרגול יוגה עוזר מאוד. יש תרופות בטוחות להריון אם מסי מאוד.' },
-  { kw:['מגנזיום'],                  ans:'מגנזיום חשוב בהריון 💊 עוזר למניעת התכווצויות, שיפור שינה, ולחץ דם. מקורות: שקדים, בננות, שוקולד מריר 🍫, ירקות ירוקים, גרעיני דלעת. מחסור שכיח — שאלי את הרופאה על תוסף.' },
-  { kw:['קפה','קפאין','תה','אספרסו'], ans:'קפאין בהריון 🍵 עד 200 מ"ג ביום — בסדר (כוס קפה אחת). תה ירוק מכיל קפאין גם כן. קפה נטול קפאין — מצוין כתחליף. הימנעי ממשקאות אנרגיה. אחרי 14:00 — עדיף להימנע לשינה טובה.' },
-  { kw:['אלכוהול','יין','בירה'],    ans:'אלכוהול בהריון — עדיף להימנע לחלוטין 🚫 אין כמות בטוחה ידועה. אם שתית לפני שידעת — זה קורה לרבות, ולרוב הכל בסדר.' },
-  { kw:['חום','טמפרטורה','קדחת'],   ans:'חום בהריון 🌡️ מעל 38°C — קחי פרמול (לא אספירין/איבופרופן) ושתי מים. חום מעל 38.5° שלא יורד — פני לרופאה. נגבי עם ספוג ומים פושרים לקירור מהיר.' },
-  { kw:['הקאה','הקיא','הקיות','בחיל קשה'], ans:'הקאות קשות בהריון 💛 נסי: ג\'ינג\'ר, קרקרים לפני קימה, ויטמין B6. אם לא מצליחה לשמור נוזלים בכלל — פני לרופאה — יש טיפול. לאחר שבוע 12-14 הבחילות בדרך כלל פוחתות.' },
-  { kw:['תנוחה','שכיבה','כרית הריון'], ans:'תנוחת שינה בהריון 🌙 מהשבוע ה-20 — עדיף הצד השמאלי (זרימת דם טובה יותר). כרית הריון בין הברכיים מורידה לחץ על הגב. אל תדאגי אם התהפכת בלילה — הגוף יזיז אותך.' },
-  { kw:['שחייה','בריכה','ג\'קוזי'], ans:'שחייה מומלצת מאוד 🏊‍♀️ מפחיתה לחץ על הגב, עוזרת לנפיחות, מצוינת לנשימה ומצב הרוח. בריכה עם כלור — בטוחה. ג\'קוזי חם מאוד — הימנעי.' },
-  { kw:['קרם','מתיחה','פסי','גרד'], ans:'פסי מתיחה וגרד בעור 🧴 לחות עוזרת — שמן שקדים, חמאת קוקו, קרם קקאו — עסי פעמיים ביום מהשבוע ה-16. לא ניתן למנוע לחלוטין (גנטיקה), אבל גרד מופחת. מופיעים לרוב שבוע 20-26.' },
-  { kw:['אולטרסאונד','אולטרה','US','סקירה'], ans:'אולטרסאונד בהריון 📷 לו"ז: שבוע 8-10 (אישור הריון), שבוע 12-14 (שקיפות עורפית), שבוע 20-22 (סקירת מערכות — מביאים את השותף! 💛), שבוע 32-34 (שליש שלישי). בטוח לחלוטין.' },
-  { kw:['נסיע','טיסה','טיול'],       ans:'נסיעות בהריון 🚗 עד שבוע 36 — בדרך כלל בסדר. בטיסה: קומי כל שעה-שעתיים, שתי מים, לבשי גרביים תומכות. נסיעה ארוכה ברכב — עצרי כל שעתיים לתנועה ומתיחות.' },
-  { kw:['עבוד','עבודה','עמידה ממושכת'], ans:'עבודה בהריון 💼 עמידה ממושכת — קחי הפסקות לישיבה כל 30 דקות. עבודה עם כימיקלים או הרמת משאות — שוחחי עם הרופאה. מגיע לך חופשת לידה — תכנני מראש (בדרך כלל מ-34 שבוע).' },
-  { kw:['סידן','עצמות','שיניים'],   ans:'סידן חיוני לעצמות ושיניים התינוק 🦷 מקורות: גבינה, יוגורט, חלב, טחינה, שקדים, ברוקולי. תינוק ישאב סידן מעצמותיך אם אין מספיק — חשוב לאכול מספיק. הקפידי לבקר אצל שיניים בהריון — מוגן וחשוב.' },
-  { kw:['דגים','סלמון','טונה','כספית'], ans:'דגים בהריון 🐟 מצוין: סלמון, פורל, בורי, קרפיון. הימנעי מ: חרב, כריש, מקרל מלך (הרבה כספית). טונה בקופסה — מוגבל לפחית אחת בשבוע. 2-3 מנות דגים בשבוע — מומלץ לאומגה 3 ולחלבון.' },
-  { kw:['גבינה','קממבר','ברי','גורגונזול'], ans:'גבינות בהריון 🧀 מותר: גבינות קשות (מותק, צהובה, פרמז\'ן, קוטג\', לבנה 9%). הימנעי מ: גבינות רכות לא מפוסטרות (קממבר, ברי, גורגונזולה) — סיכון לליסטריה. כל גבינה מפוסטרת — בסדר.' },
-  { kw:['חומצה פולית','פולית','פולאט'], ans:'חומצה פולית — חיונית ✨ מונעת מומי נפש. מקורות: עלים ירוקים (תרד, ברוקולי), קטניות, הדרים. תוסף מומלץ 3 חודשים לפני ועד סוף שבוע 12. לרוב — 400-800 מק"ג ביום.' },
-  { kw:['אומגה','DHA','אומגה 3'],   ans:'אומגה 3 / DHA חיוני להתפתחות מוח ועיניים התינוק 🧠 מקורות: סלמון, פורל, אגוזי מלך, זרעי פשתן. תוסף DHA מומלץ אם לא אוכלת דגים באופן קבוע.' },
-];
+const NAME_MAX = 40;
+const cleanName = v => (typeof v === 'string' ? v.trim().slice(0, NAME_MAX) : '');
 
-function chatAnswerLocal(question) {
-  const q = question.toLowerCase();
-  for (const { kw, ans } of CHAT_KB) {
-    if (kw.some(k => q.includes(k))) return ans;
+// השותף/ה המחובר/ת — רק אם החיבור דו-כיווני
+async function linkedPartner(uid, me) {
+  if (!me.partnerUid) return null;
+  const other = (await userRef(me.partnerUid).get()).data();
+  return other && other.partnerUid === uid ? other : null;
+}
+
+app.get('/api/names', authenticate, async (req, res) => {
+  try {
+    const me = req.profile;
+    const other = await linkedPartner(req.user.uid, me);
+    const mine = me.nameLikes || [], theirs = other ? (other.nameLikes || []) : [];
+    res.json({
+      likes: mine, nos: me.nameNos || [],
+      partner: other ? (other.fullName || '').split(' ')[0] : null,
+      matches: mine.filter(n => theirs.includes(n)),
+    });
+  } catch {
+    res.status(500).json({ error: 'שגיאה' });
   }
-  return 'שאלה טובה 💛 בהריון הגוף עובר שינויים מדהימים! הבסיס לתחושה טובה: מנוחה, תזונה מאוזנת (ירקות, חלבונים, ברזל, סידן), שתיית מים מרובה (8+ כוסות), ותוספי הריון. אם תפרטי את שאלתך — אוכל לעזור יותר 🌸';
-}
-
-
-function chatAnswerLocal(question) {
-  const q = question.toLowerCase();
-  for (const { kw, ans } of CHAT_KB) if (kw.some(k => q.includes(k))) return ans;
-  return 'שאלה טובה 💛 לא מצאתי תשובה מדויקת לשאלה הזו. נסי לנסח אותה אחרת — ולכל דבר שמדאיג אותך, הכי בטוח לשאול את הרופאה או האחות במרפאה.';
-}
-
-async function chatAnswerGemini(question, week) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
-  // GEMINI_MODEL אפשר לשנות ב-Vercel בלי לגעת בקוד. ברירת המחדל מתעדכנת אוטומטית למודל העדכני.
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-  const systemPrompt = `את עוזרת מידע חמה ואמפתית לנשים בהריון ולבני הזוג שלהן, באפליקציה "שנינו".
-ענִי תמיד בעברית, בשפה פשוטה, חמה ומקצועית, עד 5 משפטים.
-תני מידע כללי ומבוסס בלבד. את לא רופאה: לא לאבחן, לא לפרש תוצאות בדיקה ספציפיות ולא לקבוע מינון תרופות — במקרים כאלה תני רקע כללי והפני לרופאה.
-בתסמינים מדאיגים (דימום, ירידה בתנועות העובר, כאב חזק, חום גבוה, כאב ראש עז עם טשטוש ראייה, ירידת מים) — כתבי בתחילת התשובה לפנות מיד לרופאה או למיון יולדות.
-${week ? `המשתמשת נמצאת בערך בשבוע ${week} להריון.` : ''}
-מותר 1-2 אמוג'י.`;
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts: [{ text: question }] }],
-      generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
-    }),
-  });
-  if (!r.ok) { console.error('Gemini error:', r.status, await r.text().catch(() => '')); return null; }
-  const data = await r.json();
-  return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || null;
-}
-
-app.post('/api/chat', authenticate, async (req, res) => {
-  const question = str(req.body.question, 500);
-  if (!question) return res.status(400).json({ error: 'נא לכתוב שאלה' });
-  let answer = null;
-  try { answer = await chatAnswerGemini(question, parseInt(req.body.week) || 0); } catch {}
-  if (!answer) answer = chatAnswerLocal(question);
-  res.json({ answer });
 });
 
-// ── Health / 404 ─────────────────────────────────────────────────────────────
+// vote: 'like' | 'no' | 'clear'
+app.post('/api/names', authenticate, async (req, res) => {
+  const name = cleanName(req.body.name), vote = req.body.vote;
+  if (!name || !['like', 'no', 'clear'].includes(vote)) return res.status(400).json({ error: 'בקשה לא תקינה' });
+  try {
+    const me = req.profile;
+    let likes = (me.nameLikes || []).filter(n => n !== name);
+    let nos = (me.nameNos || []).filter(n => n !== name);
+    if (vote === 'like') likes.push(name);
+    if (vote === 'no') nos.push(name);
+    if (likes.length > 600 || nos.length > 1500) return res.status(400).json({ error: 'יותר מדי שמות' });
+    await userRef(req.user.uid).set({ nameLikes: likes, nameNos: nos }, { merge: true });
+    let match = false;
+    if (vote === 'like') {
+      const other = await linkedPartner(req.user.uid, me);
+      match = !!other && (other.nameLikes || []).includes(name);
+    }
+    res.json({ ok: true, match });
+  } catch {
+    res.status(500).json({ error: 'שגיאה בשמירה' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// ADMIN — רק לטם. פתיחת חשבונות, איפוס סיסמה, השהיה, הארכה, מחיקה.
+// ════════════════════════════════════════════════════════════════════════════
+const adminView = (uid, u) => ({
+  uid, fullName: u.fullName || '', email: u.email || '', phone: u.phone || '',
+  dueDate: u.dueDate || '', accessEnd: accessEnd(u), expired: isExpired(u), disabled: !!u.disabled,
+  partnerName: u.partnerName || '', note: u.adminNote || '', marketing: !!u.marketingOptIn,
+  createdAt: u.createdAt?.toMillis ? u.createdAt.toMillis() : null,
+  lastLoginAt: u.lastLoginAt?.toMillis ? u.lastLoginAt.toMillis() : null,
+});
+
+app.get('/api/admin/users', authenticate, adminOnly, async (req, res) => {
+  try {
+    const snap = await db.collection('users').where('role', '==', 'mom').get();
+    const list = snap.docs.map(d => adminView(d.id, d.data())).filter(u => !isAdminEmail(u.email));
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    res.json(list);
+  } catch {
+    res.status(500).json({ error: 'שגיאה בטעינת הרשימה' });
+  }
+});
+
+app.post('/api/admin/users', authenticate, adminOnly, async (req, res) => {
+  const name = str(req.body.name, 100), email = str(req.body.email, 200)?.toLowerCase();
+  const phone = (str(req.body.phone, 20) || '').replace(/[^\d+]/g, '');
+  const note = str(req.body.note, 300) || '';
+  if (!name) return res.status(400).json({ error: 'נא להזין שם' });
+  if (!isEmail(email)) return res.status(400).json({ error: 'כתובת אימייל לא תקינה' });
+  const password = newPassword();
+  try {
+    const u = await auth.createUser({ email, password, displayName: name });
+    await userRef(u.uid).set({ fullName: name, email, phone, adminNote: note, role: 'mom', createdAt: TS() });
+    res.json({ ok: true, uid: u.uid, password });
+  } catch (e) {
+    const msgs = { 'auth/email-already-exists': 'האימייל הזה כבר רשום', 'auth/invalid-email': 'כתובת האימייל אינה תקינה' };
+    res.status(400).json({ error: msgs[e.code] || 'שגיאה ביצירת החשבון' });
+  }
+});
+
+const uidParam = req => String(req.params.uid || '').slice(0, 128);
+
+// סיסמה חדשה + ניתוק מכל המכשירים
+app.post('/api/admin/users/:uid/reset', authenticate, adminOnly, async (req, res) => {
+  const password = newPassword();
+  try {
+    await auth.updateUser(uidParam(req), { password });
+    await auth.revokeRefreshTokens(uidParam(req));
+    res.json({ ok: true, password });
+  } catch {
+    res.status(400).json({ error: 'שגיאה באיפוס' });
+  }
+});
+
+// השהיה / החזרה (גם השותף המחובר נחסם אוטומטית)
+app.post('/api/admin/users/:uid/disable', authenticate, adminOnly, async (req, res) => {
+  const disabled = req.body.disabled === true;
+  try {
+    await auth.updateUser(uidParam(req), { disabled });
+    if (disabled) await auth.revokeRefreshTokens(uidParam(req));
+    await userRef(uidParam(req)).set({ disabled }, { merge: true });
+    res.json({ ok: true });
+  } catch {
+    res.status(400).json({ error: 'שגיאה' });
+  }
+});
+
+// הארכה בימים, מהיום או מסוף התוקף (המאוחר מביניהם)
+app.post('/api/admin/users/:uid/extend', authenticate, adminOnly, async (req, res) => {
+  const days = Math.max(1, Math.min(730, parseInt(req.body.days) || 0));
+  try {
+    const u = (await userRef(uidParam(req)).get()).data();
+    if (!u) return res.status(404).json({ error: 'לא נמצא' });
+    const end = accessEnd(u);
+    const from = Math.max(Date.now(), end ? dateMs(end) : 0);
+    const accessUntil = isoOf(from + days * DAY);
+    await userRef(uidParam(req)).set({ accessUntil }, { merge: true });
+    res.json({ ok: true, accessEnd: accessUntil });
+  } catch {
+    res.status(400).json({ error: 'שגיאה' });
+  }
+});
+
+// מחיקה מלאה (למשל בהחזר כספי) — גם של השותף המחובר
+app.delete('/api/admin/users/:uid', authenticate, adminOnly, async (req, res) => {
+  const uid = uidParam(req);
+  try {
+    const u = (await userRef(uid).get()).data() || {};
+    for (const p of [u.partnerUid, u.pendingPartner?.uid].filter(Boolean)) {
+      await userRef(p).delete().catch(() => {});
+      await auth.deleteUser(p).catch(() => {});
+    }
+    if (u.inviteCode) await db.collection('partnerCodes').doc(u.inviteCode).delete().catch(() => {});
+    await userRef(uid).delete();
+    await auth.deleteUser(uid).catch(() => {});
+    res.json({ ok: true });
+  } catch {
+    res.status(400).json({ error: 'שגיאה במחיקה' });
+  }
+});
+
+// ── Health / 404 ────────────────────────────────────────────────────────────
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api', (_req, res) => res.status(404).json({ error: 'נתיב לא נמצא' }));
 
