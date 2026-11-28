@@ -9,12 +9,12 @@
 <style>
 :root{
   --cream:#FDF6EE;--brioche:#FAF0DC;--vanilla:#FDF9F4;
-  --cin:#C0714F;--cinLt:#D4896A;--rose:#E8A598;--roseLt:#FCEEE9;
-  --brown:#3D2B1F;--gray:#6E5B4E;--taupe:#8F7C67;
+  --cin:#A85D3D;--cinLt:#B4643F;--rose:#E8A598;--roseLt:#FCEEE9;
+  --brown:#3D2B1F;--gray:#5C4A3D;--taupe:#756250;
   --dough:#EDE0CE;
-  --green:#5E9A63;--greenLt:#EAF4EA;
+  --green:#3F7A45;--greenLt:#EAF4EA;
   --saffron:#E8A23A;--saffronLt:#FDF3E0;
-  --red:#B5473F;--redLt:#FCEAEA;
+  --red:#A23B36;--redLt:#FCEAEA;
   --plum:#C4A8D4;--plumLt:#F3EDF8;--plumDk:#6B4C7A;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -53,7 +53,7 @@ button{font-family:inherit;}
 .btn-sec{background:transparent;color:var(--cin);border:1.5px solid var(--cin);}
 .btn-ghost{background:var(--vanilla);color:var(--gray);border:1.5px solid var(--dough);}
 .btn-green{background:var(--green);color:#fff;}
-.btn-wa{background:#25D366;color:#fff;}
+.btn-wa{background:#0E7A47;color:#fff;}
 .btn-danger{background:var(--redLt);color:var(--red);border:1.5px solid rgba(181,71,63,.3);}
 .btn-sm{padding:8px 14px;font-size:13px;}
 .btn-full{width:100%;}
@@ -149,6 +149,33 @@ textarea.inp{resize:vertical;min-height:90px;line-height:1.6;}
 </head>
 <body>
 
+<style>
+.urow{background:var(--vanilla);border:1.5px solid var(--dough);border-radius:16px;padding:12px;margin-bottom:10px;}
+.urow.off{opacity:.6;}
+.ubtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.cred{background:var(--vanilla);border:1.5px dashed var(--cin);border-radius:14px;padding:12px;font-size:15px;line-height:1.9;direction:ltr;text-align:left;}
+.counters.one{grid-template-columns:1fr;}
+.lockline{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--taupe);line-height:1.5;}
+/* ── נגישות ── */
+:focus-visible{outline:3px solid #1a56db!important;outline-offset:2px;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.a11y-btn{position:fixed;left:12px;bottom:88px;z-index:150;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#1a56db;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+#scr-splash.active ~ .a11y-btn,.a11y-btn.low{bottom:16px;}
+.a11y-panel{position:fixed;left:12px;bottom:142px;z-index:160;background:#fff;color:#1d1d1d;border:2px solid #1a56db;border-radius:16px;padding:12px;width:250px;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+.a11y-panel h2{font-size:16px;margin-bottom:8px;}
+.a11y-panel button{display:block;width:100%;text-align:right;margin:5px 0;padding:10px 12px;border-radius:10px;border:1.5px solid #c9c9c9;background:#f7f7f7;font:inherit;font-size:15px;cursor:pointer;color:#1d1d1d;}
+.a11y-panel button[aria-pressed=true]{background:#1a56db;color:#fff;border-color:#1a56db;}
+.a11y-panel a{display:block;margin-top:6px;color:#1a56db;font-weight:700;font-size:14px;}
+.legal-links{font-size:13px;text-align:center;margin-top:10px;}
+.legal-links a{color:var(--cin);font-weight:700;margin:0 4px;}
+html.hc{--cin:#7A3A1E;--cinLt:#7A3A1E;--gray:#1d1d1d;--taupe:#2a2a2a;--brown:#000;--dough:#555;--green:#1f5c25;--red:#8a1f1a;--cream:#fff;--vanilla:#fff;--brioche:#fff;}
+html.hc .card,html.hc .card-hero,html.hc .inp,html.hc .chip,html.hc .note,html.hc .btn-ghost,html.hc .counter,html.hc .med{border:2px solid #000!important;background:#fff!important;}
+html.hc .btn-pri{background:#7A3A1E!important;}
+html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;}
+html.ul a,html.ul .link,html.ul button.link{text-decoration:underline!important;text-underline-offset:3px;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+
 <!-- טעינה -->
 <div id="scr-loading" class="screen active"><div class="loading">👶💛</div></div>
 
@@ -159,21 +186,23 @@ textarea.inp{resize:vertical;min-height:90px;line-height:1.6;}
     <div style="color:var(--cin);font-weight:700;letter-spacing:2px;font-size:13px;margin-top:6px;">אפליקציית ההריון של שניכם</div>
     <h1 style="font-size:52px;font-weight:800;line-height:1.1;">שנינו 💛</h1>
     <p class="sub" style="margin:10px auto 26px;max-width:290px;">מלווה אתכם שבוע אחרי שבוע — מותאמת לישראל, ובנויה לשניכם.</p>
-    <div id="join-banner" class="note hide" style="margin-bottom:14px;background:var(--greenLt);border-color:rgba(94,154,99,.4);color:var(--green);font-weight:600;">קיבלת הזמנה להצטרף 💛 הירשם/י כשותף/ה או היכנס/י לחשבון</div>
+    <div id="join-banner" class="note hide" style="margin-bottom:14px;background:var(--greenLt);border-color:rgba(94,154,99,.4);color:var(--green);font-weight:600;">קיבלת הזמנה להצטרף 💛</div>
     <div style="display:flex;flex-direction:column;gap:11px;">
-      <button class="btn btn-pri btn-full" onclick="openAuth('register','mom')">🤰 אני בהריון — יצירת חשבון</button>
-      <button class="btn btn-sec btn-full" onclick="openAuth('register','partner')">💛 אני השותף/ה — יצירת חשבון</button>
-      <button class="btn btn-ghost btn-full" onclick="openAuth('login')">כבר יש לי חשבון — כניסה</button>
+      <button class="btn btn-pri btn-full" onclick="openAuth('login')">כניסה לחשבון</button>
+      <button class="btn btn-sec btn-full" onclick="openAuth('partner')">💛 קיבלתי הזמנה מבת הזוג</button>
     </div>
-    <p class="small" style="margin-top:18px;">🔒 המידע נשמר בחשבון שלך, ונחשף לשותף/ה רק אחרי אישור שלך.</p>
+    <p class="small" style="margin-top:18px;">עוד אין לך חשבון? <span id="buy-line">הגישה לאפליקציה נפתחת אחרי רכישה.</span></p>
+    <p class="small" style="margin-top:6px;">🔒 המידע הרפואי שלך נשמר רק בטלפון שלך.</p>
+    <p class="legal-links"><a href="legal.html#terms">תנאי שימוש</a>·<a href="legal.html#privacy">פרטיות</a>·<a href="legal.html#accessibility">נגישות</a></p>
   </div></div>
 </div>
 
-<!-- הרשמה / כניסה -->
+<!-- כניסה / הרשמת שותף -->
 <div id="scr-auth" class="screen">
-  <div class="subhead"><button class="back" onclick="showScreen('scr-splash')" aria-label="חזרה">→</button><div id="auth-title" class="fw7" style="font-size:17px;font-weight:700;"></div></div>
+  <div class="subhead"><button class="back" onclick="showScreen('scr-splash')" aria-label="חזרה">→</button><div id="auth-title" style="font-size:17px;font-weight:700;"></div></div>
   <div class="page" style="padding-top:22px;">
     <div class="center mb12" style="font-size:44px;" id="auth-emoji">👶💛</div>
+    <div id="auth-code-wrap" class="field"><label for="auth-code">קוד ההזמנה</label><input id="auth-code" class="inp" dir="ltr" maxlength="6" style="text-align:center;font-size:22px;letter-spacing:6px;text-transform:uppercase;" placeholder="ABC123"/></div>
     <div id="auth-name-wrap" class="field"><label for="auth-name">שם מלא</label><input id="auth-name" class="inp" autocomplete="name" placeholder="השם שלך"/></div>
     <div class="field"><label for="auth-email">אימייל</label><input id="auth-email" class="inp" type="email" autocomplete="email" inputmode="email" placeholder="your@email.com" dir="ltr" style="text-align:right;"/></div>
     <div class="field"><label for="auth-pw">סיסמה</label>
@@ -181,7 +210,32 @@ textarea.inp{resize:vertical;min-height:90px;line-height:1.6;}
     </div>
     <div id="auth-err" class="err mb12"></div>
     <button id="auth-btn" class="btn btn-pri btn-full" onclick="submitAuth()"></button>
-    <div class="center mt12"><button id="auth-switch" class="link" onclick="switchAuth()"></button></div>
+    <p id="auth-note" class="small center mt12"></p>
+  </div>
+</div>
+
+<!-- אישור תנאים -->
+<div id="scr-terms" class="screen">
+  <div class="subhead"><div style="font-size:17px;font-weight:700;">לפני שמתחילים 📄</div></div>
+  <div class="page" style="padding-top:18px;">
+    <div class="card">
+      <div class="card-title">כמה דברים חשובים</div>
+      <div class="lrow"><div class="ic" aria-hidden="true">🩺</div><div class="grow small">האפליקציה נותנת מידע כללי בלבד ואינה מחליפה רופא/ה או מיילדת.</div></div>
+      <div class="lrow"><div class="ic" aria-hidden="true">🔒</div><div class="grow small">המידע הרפואי שלך נשמר רק בטלפון שלך. כדאי לשמור גיבוי מדי פעם.</div></div>
+      <div class="lrow"><div class="ic" aria-hidden="true">👤</div><div class="grow small">החשבון אישי, ואפשר להיות מחוברת ממכשיר אחד בכל פעם.</div></div>
+      <div class="lrow"><div class="ic" aria-hidden="true">💸</div><div class="grow small">החשבון נפתח ומתחיל לפעול מיד עם הרכישה. ביטול — רק לפי חוק הגנת הצרכן (פרטים בתנאי השימוש).</div></div>
+      <label class="row mt12" style="align-items:flex-start;gap:10px;cursor:pointer;font-size:15px;line-height:1.6;">
+        <input id="terms-chk" type="checkbox" style="width:22px;height:22px;flex-shrink:0;margin-top:2px;accent-color:var(--cin);"/>
+        <span>קראתי ואני מסכים/ה ל<a href="legal.html#terms" target="_blank" rel="noopener" style="color:var(--cin);font-weight:700;">תנאי השימוש</a> ול<a href="legal.html#privacy" target="_blank" rel="noopener" style="color:var(--cin);font-weight:700;">מדיניות הפרטיות</a></span>
+      </label>
+      <label class="row mt12" style="align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.6;">
+        <input id="mkt-chk" type="checkbox" style="width:22px;height:22px;flex-shrink:0;margin-top:2px;accent-color:var(--cin);"/>
+        <span>אשמח לקבל מ"שנינו" עדכונים, טיפים ומבצעים בוואטסאפ או במייל (לא חובה — אפשר להסיר בכל עת בפרופיל)</span>
+      </label>
+      <div id="terms-err" class="err mt8" role="alert"></div>
+      <button id="terms-btn" class="btn btn-pri btn-full mt12" onclick="acceptTerms()">אישור והמשך</button>
+      <div class="center mt8"><button class="link" onclick="logout()">יציאה</button></div>
+    </div>
   </div>
 </div>
 
@@ -191,10 +245,30 @@ textarea.inp{resize:vertical;min-height:90px;line-height:1.6;}
   <div class="page" id="onboard-body"></div>
 </div>
 
-<!-- הצטרפות שותף -->
+<!-- שותף ממתין לאישור -->
 <div id="scr-join" class="screen">
   <div class="subhead"><div style="font-size:17px;font-weight:700;">הצטרפות כשותף/ה 💛</div></div>
   <div class="page" id="join-body"></div>
+</div>
+
+<!-- תקופת השימוש הסתיימה -->
+<div id="scr-expired" class="screen">
+  <div class="splash"><div class="splash-in">
+    <div style="font-size:60px;">💛</div>
+    <h2 style="font-size:24px;margin:8px 0;">תודה שהיית איתנו</h2>
+    <p id="expired-msg" class="sub mb12">תקופת השימוש באפליקציה הסתיימה.</p>
+    <button id="expired-backup" class="btn btn-pri btn-full mb8" onclick="backupData()">💾 שמירת גיבוי של כל המידע שלי</button>
+    <button class="btn btn-ghost btn-full" onclick="logout()">יציאה</button>
+  </div></div>
+</div>
+
+<!-- ניהול — רק ללטם -->
+<div id="scr-admin" class="screen">
+  <div class="topbar">
+    <div><div style="font-size:15px;font-weight:700;">שנינו · ניהול 🔑</div><div id="admin-count" class="small"></div></div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">יציאה</button>
+  </div>
+  <div class="page" id="admin-body" style="padding-bottom:30px;"></div>
 </div>
 
 <!-- האפליקציה -->
@@ -211,7 +285,20 @@ textarea.inp{resize:vertical;min-height:90px;line-height:1.6;}
 </div>
 
 <div id="modal-root"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<button id="a11y-btn" class="a11y-btn" onclick="a11yToggle()" aria-label="תפריט נגישות" aria-expanded="false" aria-controls="a11y-panel">♿</button>
+<div id="a11y-panel" class="a11y-panel hide" role="dialog" aria-label="תפריט נגישות">
+  <h2>נגישות</h2>
+  <button id="a11y-size" onclick="a11ySet('size')">🔠 הגדלת טקסט</button>
+  <button id="a11y-hc" onclick="a11ySet('hc')" aria-pressed="false">◐ ניגודיות גבוהה</button>
+  <button id="a11y-noanim" onclick="a11ySet('noanim')" aria-pressed="false">⏸ עצירת אנימציות</button>
+  <button id="a11y-ul" onclick="a11ySet('ul')" aria-pressed="false">🔗 הדגשת קישורים</button>
+  <button onclick="a11yReset()">↺ איפוס</button>
+  <a href="legal.html#accessibility">הצהרת נגישות</a>
+</div>
 <input id="doc-file" type="file" accept="image/*" class="hide" onchange="onDocFile(this)"/>
+<input id="doc-cam" type="file" accept="image/*" capture="environment" class="hide" onchange="onDocFile(this)"/>
+<input id="restore-file" type="file" accept=".json,application/json" class="hide" onchange="onRestoreFile(this)"/>
 
 <script>
 // ═══════════════════════════════════════════════
@@ -402,16 +489,27 @@ const RIGHTS_PARTNER = [
   {t:'חופשת לידה לבן/בת הזוג', s:'אפשר לקחת חלק מחופשת הלידה במקום האם, בתנאים מסוימים.', q:'חופשת לידה לבן הזוג'},
 ];
 
+
+// ════════════════════════════════════════════════════════════════════════════
+// הגדרות — לשנות כאן בלבד
+// ════════════════════════════════════════════════════════════════════════════
+// מספר וואטסאפ לרכישה (בפורמט בינלאומי, בלי + ובלי 0 בהתחלה). ריק = בלי כפתור.
+const SALES_WA = '972526204113';
+const SALES_MSG = 'היי לטם 💛 אשמח לרכוש את אפליקציית ההריון "שנינו"';
+// גרסת התנאים. כשמשנים את legal.html באופן מהותי — מעלים את המספר, וכולם יאשרו שוב.
+const TERMS_VERSION = '1.0';
+
 // ════════════════════════════════════════════════════════════════════════════
 // מצב + עזרים
 // ════════════════════════════════════════════════════════════════════════════
-const ST = { user:null, tab:0, daily:null, docs:null, journal:null, chat:[], chatBusy:false, mom:null, auth:{mode:'register',role:'mom'}, newDoc:null, rec:null };
+const ST = { user:null, local:{}, tab:0, daily:null, docs:null, journal:null, mom:null, auth:{mode:'login'}, newDoc:null, rec:null, admin:null, adminQ:'' };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const fmtDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${+d}.${+m}.${y}`; };
+const waLink = (text, phone) => `https://wa.me/${phone || ''}?text=${encodeURIComponent(text)}`;
 const ls = {
   get:k => { try { return localStorage.getItem(k); } catch { return null; } },
   set:(k,v) => { try { localStorage.setItem(k,v); } catch {} },
@@ -422,8 +520,8 @@ function toast(msg, type='info'){
   const t = document.createElement('div');
   const c = {error:['var(--redLt)','var(--red)'], success:['var(--greenLt)','var(--green)'], info:['var(--brioche)','var(--brown)']}[type];
   t.className = 'toast'; t.style.background = c[0]; t.style.color = c[1]; t.style.border = '1px solid var(--dough)';
-  t.textContent = msg; document.body.appendChild(t);
-  setTimeout(() => t.remove(), 3000);
+  t.textContent = msg; t.setAttribute('role', type === 'error' ? 'alert' : 'status'); document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
 }
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -431,13 +529,16 @@ function showScreen(id){
 }
 function togglePw(id){ const i = $(id); i.type = i.type === 'password' ? 'text' : 'password'; }
 function closeModal(){ $('modal-root').innerHTML = ''; }
-function modal(html){ $('modal-root').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box fin">${html}</div></div>`; }
+function modal(html){
+  $('modal-root').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box fin" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  const box = $('modal-root').querySelector('.modal-box'); (box.querySelector('a,button') || box).focus();
+}
 
 // ── חישוב שבוע מתאריך לידה משוער (40 שבועות = 280 יום) ──
 function normDate(v){
   if(!v) return '';
   if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-  const m = String(v).match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);   // תמיכה בפורמט הישן DD/MM/YYYY
+  const m = String(v).match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);
   return m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : '';
 }
 function preg(dueIso){
@@ -447,7 +548,7 @@ function preg(dueIso){
   const due = new Date(y, m-1, d);
   const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const daysLeft = Math.round((due - today) / 864e5);
-  const ga = 280 - daysLeft;                      // גיל הריון בימים
+  const ga = 280 - daysLeft;
   if(ga < 0 || ga > 300) return null;
   const weeks = Math.floor(ga / 7), days = ga % 7;
   const month = weeks < 5 ? 1 : weeks < 9 ? 2 : weeks < 14 ? 3 : weeks < 18 ? 4 : weeks < 23 ? 5 : weeks < 27 ? 6 : weeks < 32 ? 7 : weeks < 36 ? 8 : 9;
@@ -457,20 +558,93 @@ function preg(dueIso){
 const MONTHS = ['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי'];
 
 // ════════════════════════════════════════════════════════════════════════════
-// API — עם חידוש חיבור אוטומטי (הטוקן של Firebase פג כל שעה)
+// אחסון בטלפון (IndexedDB) — כל המידע הרפואי, היומן והתמונות נשארים כאן בלבד
+// ════════════════════════════════════════════════════════════════════════════
+let _db = null;
+function idb(){
+  if(_db) return _db;
+  _db = new Promise((res, rej) => {
+    const r = indexedDB.open('shneynu', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return _db;
+}
+async function idbReq(mode, fn){
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', mode), st = tx.objectStore('kv'), r = fn(st);
+    tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined);
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error || new Error('האחסון בטלפון מלא'));
+  });
+}
+const uidKey = k => (ST.user?.uid || ls.get('shn_uid') || 'x') + ':' + k;
+const L = {
+  get: async k => { try { return await idbReq('readonly', s => s.get(uidKey(k))); } catch { return undefined; } },
+  set: (k, v) => idbReq('readwrite', s => s.put(v, uidKey(k))),
+  del: k => idbReq('readwrite', s => s.delete(uidKey(k))),
+  keys: async () => { const pre = uidKey(''); const all = await idbReq('readonly', s => s.getAllKeys()); return (all || []).filter(k => String(k).startsWith(pre)).map(k => String(k).slice(pre.length)); },
+};
+async function saveLocal(){
+  try { await L.set('prof', ST.local); }
+  catch { toast('לא הצלחתי לשמור בטלפון — אולי האחסון מלא', 'error'); }
+}
+
+// ── גיבוי ושחזור ──
+async function backupData(){
+  try {
+    const keys = await L.keys(), data = {};
+    for(const k of keys) data[k] = await L.get(k);
+    const json = JSON.stringify({app:'shneynu', v:1, exportedAt:new Date().toISOString(), name:ST.user?.fullName || '', data});
+    const name = `shneynu-backup-${todayStr()}.json`;
+    const file = new File([json], name, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], title:'גיבוי שנינו'}); toast('✅ הגיבוי מוכן', 'success'); return; }
+      catch(e){ if(e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('✅ קובץ הגיבוי ירד לטלפון', 'success');
+  } catch { toast('לא הצלחתי ליצור גיבוי', 'error'); }
+}
+function restoreData(){ $('restore-file').click(); }
+async function onRestoreFile(input){
+  const f = input.files && input.files[0]; input.value = '';
+  if(!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if(j.app !== 'shneynu' || !j.data) throw 0;
+    if(!confirm('לשחזר מהגיבוי? המידע שבטלפון עכשיו יוחלף במידע מהגיבוי.')) return;
+    for(const k of await L.keys()) await L.del(k);
+    for(const [k, v] of Object.entries(j.data)) await L.set(k, v);
+    ST.local = (await L.get('prof')) || {};
+    ST.docs = null; ST.journal = null; ST.daily = null; ST.medsEdit = null; BOOK = null; LAB = null;
+    toast('✅ המידע שוחזר', 'success'); render();
+  } catch { toast('הקובץ הזה לא נראה כמו גיבוי של שנינו', 'error'); }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// API — עם חידוש חיבור אוטומטי
 // ════════════════════════════════════════════════════════════════════════════
 let _refreshing = null;
 async function refreshToken(){
   const rt = ls.get('shn_rt');
-  if(!rt) return false;
+  if(!rt) return {ok:false};
   if(!_refreshing){
     _refreshing = fetch('/api/auth/refresh', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({refreshToken:rt})})
-      .then(r => r.ok ? r.json() : null)
-      .then(d => { if(d?.token){ ls.set('shn_t', d.token); ls.set('shn_rt', d.refreshToken); return true; } return false; })
-      .catch(() => false)
+      .then(async r => { const d = await r.json().catch(() => ({})); if(r.ok && d.token){ ls.set('shn_t', d.token); ls.set('shn_rt', d.refreshToken); return {ok:true}; } return {ok:false, code:d.code}; })
+      .catch(() => ({ok:false, net:true}))
       .finally(() => setTimeout(() => _refreshing = null, 0));
   }
   return _refreshing;
+}
+function kicked(code){
+  if(code === 'REVOKED'){ logout(true); toast('נכנסו לחשבון שלך ממכשיר אחר, ולכן התנתקת כאן', 'error'); return; }
+  if(code === 'EXPIRED' || code === 'DISABLED'){ showExpired(code); return; }
+  logout(true);
 }
 async function api(method, path, body, retry=true){
   const headers = {'Content-Type':'application/json'};
@@ -478,89 +652,118 @@ async function api(method, path, body, retry=true){
   let res;
   try { res = await fetch('/api' + path, {method, headers, body: body !== undefined ? JSON.stringify(body) : undefined}); }
   catch { throw new Error('אין חיבור לאינטרנט'); }
-  if(res.status === 401 && retry && !path.startsWith('/auth/')){
-    if(await refreshToken()) return api(method, path, body, false);
-    logout(true);
-    throw new Error('החיבור פג — נא להתחבר שוב');
-  }
   const data = await res.json().catch(() => ({}));
+  if(!path.startsWith('/auth/')){
+    if(res.status === 401 && data.code !== 'REVOKED' && retry){
+      const r = await refreshToken();
+      if(r.ok) return api(method, path, body, false);
+      if(r.net) throw new Error('אין חיבור לאינטרנט');
+      kicked(r.code); throw new Error('נדרשת כניסה מחדש');
+    }
+    if(res.status === 401){ kicked(data.code); throw new Error(data.error || 'נדרשת כניסה מחדש'); }
+    if(res.status === 403 && (data.code === 'EXPIRED' || data.code === 'DISABLED')){ kicked(data.code); throw new Error(data.error); }
+  }
   if(!res.ok) throw new Error(data.error || 'שגיאת שרת');
   return data;
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// הרשמה / כניסה
+// כניסה / הרשמת שותף
 // ════════════════════════════════════════════════════════════════════════════
-function openAuth(mode, role){
-  ST.auth = {mode, role: role || 'mom'};
-  renderAuth(); showScreen('scr-auth');
-}
-function switchAuth(){
-  ST.auth.mode = ST.auth.mode === 'login' ? 'register' : 'login';
-  renderAuth();
-}
-function renderAuth(){
-  const {mode, role} = ST.auth, reg = mode === 'register';
-  $('auth-title').textContent = reg ? (role === 'partner' ? 'הרשמה כשותף/ה' : 'יצירת חשבון') : 'כניסה לחשבון';
-  $('auth-emoji').textContent = reg && role === 'partner' ? '💛' : '👶💛';
-  $('auth-name-wrap').classList.toggle('hide', !reg);
-  $('auth-pw').autocomplete = reg ? 'new-password' : 'current-password';
-  $('auth-btn').textContent = reg ? '✨ יצירת החשבון' : 'כניסה →';
-  $('auth-switch').textContent = reg ? 'כבר יש לי חשבון — כניסה' : 'אין לי חשבון — הרשמה';
+function openAuth(mode){
+  ST.auth = {mode};
+  const partner = mode === 'partner';
+  $('auth-title').textContent = partner ? 'הרשמה כשותף/ה' : 'כניסה לחשבון';
+  $('auth-emoji').textContent = partner ? '💛' : '👶💛';
+  $('auth-code-wrap').classList.toggle('hide', !partner);
+  $('auth-name-wrap').classList.toggle('hide', !partner);
+  $('auth-pw').autocomplete = partner ? 'new-password' : 'current-password';
+  $('auth-pw').placeholder = partner ? 'בחר/י סיסמה — לפחות 6 תווים' : 'הסיסמה שקיבלת';
+  $('auth-btn').textContent = partner ? '✨ הרשמה' : 'כניסה →';
+  $('auth-note').textContent = partner ? 'אחרי ההרשמה היא תאשר את החיבור מהטלפון שלה.' : 'אפשר להיות מחוברת ממכשיר אחד בכל פעם.';
+  const code = sessionStorage.getItem('shn_join'); if(partner && code) $('auth-code').value = code;
   $('auth-err').textContent = '';
+  showScreen('scr-auth');
 }
 async function submitAuth(){
-  const {mode, role} = ST.auth, reg = mode === 'register';
-  const name = $('auth-name').value.trim(), email = $('auth-email').value.trim(), pw = $('auth-pw').value;
+  const partner = ST.auth.mode === 'partner';
+  const code = $('auth-code').value.trim().toUpperCase(), name = $('auth-name').value.trim();
+  const email = $('auth-email').value.trim(), pw = $('auth-pw').value;
   const err = $('auth-err'); err.textContent = '';
-  if(reg && !name) return err.textContent = 'נא להזין שם';
+  if(partner && code.length !== 6) return err.textContent = 'קוד ההזמנה בן 6 תווים';
+  if(partner && !name) return err.textContent = 'נא להזין שם';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err.textContent = 'כתובת אימייל לא תקינה';
   if(pw.length < 6) return err.textContent = 'הסיסמה צריכה להיות לפחות 6 תווים';
   const btn = $('auth-btn'), orig = btn.textContent;
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
   try {
-    const r = await api('POST', reg ? '/auth/register' : '/auth/login', reg ? {name, email, password:pw, role} : {email, password:pw});
-    ls.set('shn_t', r.token); ls.set('shn_rt', r.refreshToken);
+    const r = await api('POST', partner ? '/auth/register-partner' : '/auth/login', partner ? {code, name, email, password:pw} : {email, password:pw});
+    ls.set('shn_t', r.token); ls.set('shn_rt', r.refreshToken); ls.set('shn_uid', r.uid);
     $('auth-pw').value = '';
+    sessionStorage.removeItem('shn_join');
     await boot();
   } catch(e){ err.textContent = e.message; }
   btn.disabled = false; btn.textContent = orig;
 }
 function logout(silent){
   ['shn_t','shn_rt'].forEach(ls.del);
-  Object.assign(ST, {user:null, tab:0, daily:null, docs:null, journal:null, chat:[], mom:null});
+  Object.assign(ST, {user:null, local:{}, tab:0, daily:null, docs:null, journal:null, mom:null, admin:null, medsEdit:null, newDoc:null, labor:false});
+  NM = null; BOOK = null; LAB = null;
   showScreen('scr-splash');
   if(!silent) toast('התנתקת 👋');
+}
+function showExpired(code){
+  $('expired-msg').textContent = code === 'DISABLED'
+    ? 'החשבון הושהה. לפרטים — פני ללטם.'
+    : 'תקופת השימוש באפליקציה הסתיימה. המידע שלך עדיין שמור בטלפון — כדאי לשמור גיבוי.';
+  $('expired-backup').classList.toggle('hide', ST.user?.role === 'partner');
+  ['shn_t','shn_rt'].forEach(ls.del);
+  showScreen('scr-expired');
 }
 
 // ════════════════════════════════════════════════════════════════════════════
 // אתחול וניתוב
 // ════════════════════════════════════════════════════════════════════════════
+const LOCAL_FIELDS = ['fund','doctor','clinic','hospital','phone','bloodtype','allergies','prevpreg','ecname','ecphone','birthpref'];
 async function boot(){
   const join = new URLSearchParams(location.search).get('join');
-  if(join){ sessionStorage.setItem('shn_join', join.toUpperCase()); history.replaceState(null, '', location.pathname); }
+  if(join){ sessionStorage.setItem('shn_join', join.toUpperCase().slice(0,6)); history.replaceState(null, '', location.pathname); }
   const pendingJoin = sessionStorage.getItem('shn_join');
   $('join-banner').classList.toggle('hide', !pendingJoin);
+  if(SALES_WA) $('buy-line').innerHTML = `<br><a class="btn btn-wa btn-full mt8" href="${waLink(SALES_MSG, SALES_WA)}" target="_blank" rel="noopener">💬 לרכישה — כתבי לי בוואטסאפ</a>`;
 
-  if(!ls.get('shn_t')){ showScreen('scr-splash'); return; }
-  try {
-    ST.user = await api('GET', '/profile');
-  } catch { if(ls.get('shn_t')) { showScreen('scr-splash'); toast('בעיה בחיבור לשרת — נסי שוב', 'error'); } return; }
-
-  const u = ST.user;
-  // המרה חד-פעמית של תאריך בפורמט הישן
-  if(u.dueDate && !/^\d{4}-/.test(u.dueDate)){ u.dueDate = normDate(u.dueDate); api('PUT','/profile',{dueDate:u.dueDate}).catch(()=>{}); }
-
-  if(u.role === 'partner' || (pendingJoin && !u.dueDate && !u.partnerUid)){
-    if(u.partnerUid){ await loadPartner(); return launch(); }
-    return renderJoin(pendingJoin);
+  if(!ls.get('shn_t')){
+    showScreen('scr-splash');
+    if(pendingJoin) openAuth('partner');
+    return;
   }
+  try { ST.user = await api('GET', '/profile'); }
+  catch(e){ if(ls.get('shn_t')){ showScreen('scr-splash'); toast(e.message || 'בעיה בחיבור לשרת — נסי שוב', 'error'); } return; }
+  ls.set('shn_uid', ST.user.uid);
+  const u = ST.user;
+
+  if(u.isAdmin) return openAdmin();
+  if(u.termsVersion !== TERMS_VERSION) return showTerms();
+
+  if(u.role === 'partner'){
+    if(u.partnerUid){ await loadPartner(); return launch(); }
+    return renderJoin();
+  }
+
+  // מידע מקומי (בטלפון). העברה חד-פעמית של שדות ישנים שהיו בשרת.
+  ST.local = (await L.get('prof')) || null;
+  if(!ST.local){
+    ST.local = {};
+    LOCAL_FIELDS.forEach(k => { if(u[k]) ST.local[k] = u[k]; });
+    await saveLocal();
+  }
+  ST.local.meds = ST.local.meds || [];
+  if(u.dueDate && !/^\d{4}-/.test(u.dueDate)) u.dueDate = normDate(u.dueDate);
   if(!u.dueDate && !u.onboarded) return renderOnboard();
   launch();
 }
 
 function launch(){
-  sessionStorage.removeItem('shn_join');
   const u = ST.user;
   $('app-avatar').textContent = (u.fullName || '?').trim()[0] || '?';
   ST.tab = 0;
@@ -569,25 +772,28 @@ function launch(){
 }
 
 const isPartner = () => ST.user?.role === 'partner';
-const TABS_MOM = [['🏠','בית'],['📁','תיק רפואי'],['📔','יומן'],['💛','שותף'],['👤','פרופיל']];
-const TABS_PARTNER = [['🏠','בית'],['📁','תיק רפואי'],['📔','יומן'],['👤','פרופיל']];
+const TABS_MOM = [['🏠','בית'],['📁','תיק'],['📖','זיכרונות'],['💘','שמות'],['💛','שותף'],['👤','פרופיל']];
+const TABS_PARTNER = [['🏠','בית'],['💘','שמות'],['👤','פרופיל']];
 function renderTabbar(){
   const tabs = isPartner() ? TABS_PARTNER : TABS_MOM;
   const alert = !isPartner() && ST.user.pendingPartner;
   $('tabbar').innerHTML = tabs.map(([ic,l],i) =>
-    `<button class="tab-btn${i===ST.tab?' on':''}" onclick="go(${i})"><span class="ic">${ic}</span>${l}${alert && i===3 ? '<span class="dotbadge"></span>' : ''}</button>`).join('');
+    `<button class="tab-btn${i===ST.tab?' on':''}" onclick="go(${i})"><span class="ic">${ic}</span>${l}${alert && i===4 ? '<span class="dotbadge"></span>' : ''}</button>`).join('');
 }
-function go(i){ ST.tab = i; renderTabbar(); render(); window.scrollTo(0,0); }
+function go(i){ ST.labor = false; clearInterval(_cxTimer); ST.tab = i; renderTabbar(); render(); window.scrollTo(0,0); }
 function render(){
+  if(!ST.user || !$('scr-app').classList.contains('active')) return;
   const tabs = isPartner() ? TABS_PARTNER : TABS_MOM;
   $('app-tab-label').textContent = tabs[ST.tab][1];
   const p = preg(isPartner() ? ST.mom?.dueDate : ST.user.dueDate);
   $('app-week-badge').textContent = p ? `שבוע ${p.weeks}+${p.days}` : '';
   $('app-week-badge').classList.toggle('hide', !p);
-  const fns = isPartner() ? [tabHomePartner, tabDocsPartner, tabJournalPartner, tabProfilePartner] : [tabHome, tabDocs, tabJournal, tabPartner, tabProfile];
+  if(ST.labor) return renderLabor();
+  const fns = isPartner() ? [tabHomePartner, tabNames, tabProfilePartner] : [tabHome, tabDocs, memTab, tabNames, tabPartner, tabProfile];
   fns[ST.tab]();
 }
 const page = html => { $('app-page').innerHTML = html; };
+const DISCLAIMER = `<div class="note mt8">ℹ️ שנינו נותנת מידע כללי בלבד ואינה מחליפה ייעוץ רפואי. בדימום, ירידה בתנועות העובר, כאב חזק, חום או ירידת מים — פונים מיד לרופא/ה או למיון יולדות.</div>`;
 
 // ════════════════════════════════════════════════════════════════════════════
 // היכרות — אמא
@@ -609,7 +815,8 @@ function renderOnboard(){
       <div id="ob-err" class="err mb8"></div>
       <button class="btn btn-pri btn-full" onclick="finishOnboard()">🎉 בואי נתחיל</button>
       <div class="center mt8"><button class="link" onclick="finishOnboard(true)">אמלא אחר כך</button></div>
-    </div>`;
+    </div>
+    <div class="lockline"><span>🔒</span><span>המידע הרפואי שתכניסי לאפליקציה (בדיקות, תרופות, יומן) נשמר רק בטלפון שלך. מומלץ לשמור גיבוי מדי פעם — בלשונית הפרופיל.</span></div>`;
 }
 async function finishOnboard(skip){
   let dueDate = '';
@@ -620,9 +827,10 @@ async function finishOnboard(skip){
     else dueDate = v;
     if(!preg(dueDate)) return $('ob-err').textContent = 'התאריך לא נראה הגיוני — בדקי שוב';
   }
-  const data = {dueDate, babies:OB.babies, fund:OB.fund, onboarded:true};
-  Object.assign(ST.user, data, {onboarded:true});
-  try { await api('PUT', '/profile', data); } catch(e){ toast(e.message, 'error'); }
+  const data = {dueDate, babies:OB.babies, onboarded:true};
+  try { await api('PUT', '/profile', data); } catch(e){ return $('ob-err').textContent = e.message; }
+  Object.assign(ST.user, data);
+  if(OB.fund){ ST.local.fund = OB.fund; await saveLocal(); }
   launch();
 }
 
@@ -633,7 +841,7 @@ function heroCard(dueDate, name, forPartner){
   const p = preg(dueDate);
   if(!p) return `<div class="card fin center"><div style="font-size:36px;">🗓️</div><div class="card-title" style="justify-content:center;">${forPartner ? 'עוד לא הוזן תאריך לידה משוער' : 'מה התאריך המשוער?'}</div>
     <p class="sub mb12">${forPartner ? 'כשהיא תמלא אותו בפרופיל, השבוע יופיע כאן.' : 'מלאי אותו פעם אחת — והשבוע יתעדכן לבד כל יום.'}</p>
-    ${forPartner ? '' : `<button class="btn btn-pri" onclick="go(4)">למילוי בפרופיל</button>`}</div>`;
+    ${forPartner ? '' : `<button class="btn btn-pri" onclick="go(5)">למילוי בפרופיל</button>`}</div>`;
   const pa = pastryFor(p.weeks);
   const hr = new Date().getHours();
   const gr = hr < 5 ? 'לילה טוב' : hr < 12 ? 'בוקר טוב' : hr < 17 ? 'צהריים טובים' : hr < 21 ? 'ערב טוב' : 'לילה טוב';
@@ -643,7 +851,7 @@ function heroCard(dueDate, name, forPartner){
       <span class="badge">שבוע ${p.weeks}+${p.days}</span><span class="badge">חודש ${MONTHS[p.month]}</span><span class="badge">${p.tri}</span>
     </div>
     <div class="row" style="gap:14px;align-items:center;margin-bottom:14px;">
-      <div class="pastry-circle">${pa.svg(74)}</div>
+      <div class="pastry-circle" role="img" aria-label="איור של ${pa.he}">${pa.svg(74)}</div>
       <div class="grow">
         <div style="font-size:18px;font-weight:700;margin-bottom:4px;">${gr}, ${esc((name||'').split(' ')[0])} ✨</div>
         <div class="sub">${forPartner ? 'התינוק/ת שלכם' : 'התינוק/ת שלך'} בגודל של <b style="color:var(--cin);">${pa.he}</b></div>
@@ -675,7 +883,7 @@ function coupleCard(dueDate, forPartner){
     <div class="card-title">💛 ${forPartner ? 'המשימה שלך השבוע' : 'המשימה הזוגית של השבוע'}</div>
     <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${c.t}</div>
     <p class="sub">${c.s}</p>
-    ${forPartner ? '' : `<a class="btn btn-wa btn-sm mt12" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה לשותף בוואטסאפ</a>`}
+    ${forPartner ? '' : `<a class="btn btn-wa btn-sm mt12" target="_blank" rel="noopener" href="${waLink(msg)}">שליחה לשותף בוואטסאפ</a>`}
   </div>`;
 }
 
@@ -689,69 +897,78 @@ function rightsCard(forPartner){
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// בית — אמא
+// בית — אמא (בעיטות משבוע 28, תרופות של היום)
 // ════════════════════════════════════════════════════════════════════════════
 async function loadDaily(){
-  try { ST.daily = await api('GET', '/daily/' + todayStr()); ST.daily.date = todayStr(); }
-  catch { ST.daily = {kicks:0, water:0, medsTaken:[], date:todayStr()}; }
+  const d = await L.get('daily:' + todayStr());
+  ST.daily = {kicks:0, medsTaken:[], ...(d || {}), date:todayStr()};
 }
 function tabHome(){
   const u = ST.user;
   if(!ST.daily || ST.daily.date !== todayStr()){ page(heroCard(u.dueDate, u.fullName)); loadDaily().then(() => ST.tab === 0 && !isPartner() && tabHome()); return; }
-  const d = ST.daily, meds = u.meds || [];
+  const d = ST.daily, meds = ST.local.meds || [], p = preg(u.dueDate);
+  const showKicks = p && p.weeks >= 28;
   page(`
     ${heroCard(u.dueDate, u.fullName)}
+    ${letterCard(u.dueDate)}
+    ${moodCard()}
     <div class="card fin">
       <div class="card-title">📋 היום שלי</div>
-      <div class="counters mb12">
-        ${counter('kicks','👶','בעיטות',d.kicks)}
-        ${counter('water','💧','כוסות מים',d.water)}
-      </div>
+      ${showKicks ? `<div class="counters one mb12">${counter('kicks','👶','תנועות של התינוק היום',d.kicks)}</div>` : ''}
       <div style="font-size:15px;font-weight:700;margin-bottom:8px;">💊 תרופות ותוספים</div>
       ${meds.length ? meds.map((m,i) => { const done = (d.medsTaken||[]).includes(m.name); return `<div class="med${done?' done':''}" onclick="toggleMed(${i})"><div class="chk">${done?'✓':''}</div><div class="grow"><b>${esc(m.name)}</b><div class="small">${esc(m.time)}</div></div></div>`; }).join('')
-        : `<div class="note">עוד לא הוספת תרופות. <button class="link" onclick="go(4)">הוספה בפרופיל</button></div>`}
+        : `<div class="note">עוד לא הוספת תרופות. <button class="link" onclick="go(5)">הוספה בפרופיל</button></div>`}
     </div>
+    ${laborEntry(u.dueDate)}
     ${coupleCard(u.dueDate)}
     ${testsCard(u.dueDate)}
     ${rightsCard()}
+    ${DISCLAIMER}
   `);
 }
 const counter = (k, ic, l, v) => `<div class="counter"><div style="font-size:22px;">${ic}</div><div class="num">${v||0}</div><div class="lbl">${l}</div><div class="ctl"><button class="cbtn" onclick="bump('${k}',-1)" aria-label="פחות">−</button><button class="cbtn plus" onclick="bump('${k}',1)" aria-label="עוד">+</button></div></div>`;
-let _dailyT = null;
 function saveDaily(){
-  clearTimeout(_dailyT);
   const d = ST.daily;
-  _dailyT = setTimeout(() => api('PUT', '/daily/' + d.date, {kicks:d.kicks, water:d.water, medsTaken:d.medsTaken}).catch(e => toast(e.message,'error')), 700);
+  L.set('daily:' + d.date, {kicks:d.kicks, medsTaken:d.medsTaken}).catch(() => toast('לא הצלחתי לשמור בטלפון', 'error'));
 }
 function bump(k, n){ ST.daily[k] = Math.max(0, (ST.daily[k]||0) + n); saveDaily(); tabHome(); }
 function toggleMed(i){
-  const name = ST.user.meds[i].name, arr = ST.daily.medsTaken = ST.daily.medsTaken || [];
+  const name = ST.local.meds[i].name, arr = ST.daily.medsTaken = ST.daily.medsTaken || [];
   const j = arr.indexOf(name); if(j >= 0) arr.splice(j,1); else arr.push(name);
   saveDaily(); tabHome();
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// תיק רפואי — אמא
+// תיק רפואי — אמא (בטלפון בלבד)
 // ════════════════════════════════════════════════════════════════════════════
 const DOC_TYPES = ['בדיקת דם','בדיקת שתן','אולטרסאונד','העמסת סוכר','סקירת מערכות','מכתב רופא','אחר'];
-async function loadDocs(){ try { ST.docs = await api('GET','/docs'); } catch(e){ ST.docs = []; toast(e.message,'error'); } }
+async function loadDocs(){ ST.docs = (await L.get('docs')) || []; }
 function tabDocs(){
   if(ST.newDoc) return docForm();
   if(!ST.docs){ page('<div class="center small" style="padding:40px;">טוען...</div>'); loadDocs().then(() => ST.tab===1 && tabDocs()); return; }
+  const docs = [...ST.docs].sort((a,b) => (b.date||'').localeCompare(a.date||''));
   page(`
-    <div class="row-sb mb12"><div><div style="font-size:19px;font-weight:700;">📁 התיק הרפואי</div><div class="small">כל הבדיקות במקום אחד</div></div>
+    <div class="row-sb mb12"><div><div style="font-size:19px;font-weight:700;">📁 התיק הרפואי</div><div class="small">🔒 שמור רק בטלפון שלך</div></div>
       <button class="btn btn-pri btn-sm" onclick="startDoc()">+ בדיקה חדשה</button></div>
-    ${ST.docs.length ? ST.docs.map(docCard).join('') : `<div class="card center"><div style="font-size:40px;">📄</div><p class="sub">עוד אין כאן בדיקות.<br>מצלמים את הדף מהמרפאה ושומרים — וזה תמיד איתך.</p></div>`}
+    ${docs.length ? docs.map(docCard).join('') : `<div class="card center"><div style="font-size:40px;">📄</div><p class="sub">עוד אין כאן בדיקות.<br>מצלמים את הדף מהמרפאה ושומרים — וזה תמיד איתך.</p></div>`}
     <button class="btn btn-ghost btn-full mt8" onclick="printCard()">🖨️ כרטיס רפואי לבית החולים</button>
   `);
 }
-function docCard(d, readOnly){
+function docText(d){
+  return `📁 ${d.title} · ${fmtDate(d.date)}`
+    + (d.values?.length ? '\n' + d.values.map(v => `${v.label}: ${v.val}`).join('\n') : '')
+    + (d.note ? '\n📝 ' + d.note : '');
+}
+function docCard(d){
   return `<div class="card fin" style="padding:14px;">
     <div class="row-sb"><div><b style="font-size:16px;">${esc(d.title)}</b><div class="small">${fmtDate(d.date)}</div></div>
-      ${readOnly ? '' : `<button class="link" style="color:var(--red);" onclick="delDoc('${esc(d.id)}')">מחיקה</button>`}</div>
+      <button class="link" style="color:var(--red);" onclick="delDoc('${esc(d.id)}')">מחיקה</button></div>
     ${d.values?.length ? `<div class="mt8">${d.values.map(v => `<div class="row-sb" style="padding:6px 0;border-bottom:1px solid var(--dough);font-size:14px;"><span>${esc(v.label)}</span><b>${esc(v.val)}</b></div>`).join('')}</div>` : ''}
     ${d.note ? `<p class="sub mt8">${esc(d.note)}</p>` : ''}
-    ${d.hasImage && !readOnly ? `<button class="btn btn-ghost btn-sm mt8" onclick="viewDoc('${esc(d.id)}')">🖼️ הצגת התמונה</button>` : ''}
+    <div class="row mt8" style="flex-wrap:wrap;gap:6px;">
+      ${d.hasImage ? `<button class="btn btn-ghost btn-sm" onclick="viewDoc('${esc(d.id)}')">🖼️ הצגת התמונה</button>` : ''}
+      <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(docText(d))}">שליחה לבן הזוג</a>
+    </div>
   </div>`;
 }
 function startDoc(){ ST.newDoc = {title:'בדיקת דם', date:todayStr(), values:[{label:'',val:''}], note:'', image:null}; tabDocs(); }
@@ -761,14 +978,14 @@ function docForm(){
     <div class="row mb12"><button class="back" onclick="ST.newDoc=null;tabDocs()">→</button><div style="font-size:19px;font-weight:700;">בדיקה חדשה</div></div>
     <div class="card">
       <div class="field"><label>סוג</label><div class="chips">${DOC_TYPES.map(t => `<div class="chip${n.title===t?' on':''}" onclick="docSet('title','${t}')">${t}</div>`).join('')}</div>
-        ${DOC_TYPES.includes(n.title) && n.title !== 'אחר' ? '' : `<input class="inp" placeholder="שם הבדיקה" value="${esc(n.title==='אחר'?'':n.title)}" oninput="ST.newDoc.title=this.value||'אחר'"/>`}</div>
+        ${DOC_TYPES.includes(n.title) && n.title !== 'אחר' ? '' : `<input class="inp" aria-label="שם הבדיקה" placeholder="שם הבדיקה" value="${esc(n.title==='אחר'?'':n.title)}" oninput="ST.newDoc.title=this.value||'אחר'"/>`}</div>
       <div class="field"><label for="doc-date">תאריך</label><input id="doc-date" class="inp" type="date" value="${n.date}" onchange="ST.newDoc.date=this.value"/></div>
       <div class="field"><label>צילום</label>
         ${n.image ? `<img src="${n.image}" style="width:100%;border-radius:12px;margin-bottom:8px;" alt="צילום הבדיקה"/><button class="link" onclick="ST.newDoc.image=null;docForm()">הסרת התמונה</button>`
-          : `<button class="btn btn-sec btn-full" onclick="$('doc-file').click()">📷 צילום / בחירת תמונה</button>`}
+          : `<div class="row"><button class="btn btn-sec grow" onclick="$('doc-cam').click()">📷 צילום</button><button class="btn btn-ghost grow" onclick="$('doc-file').click()">🖼️ מהגלריה</button></div>`}
       </div>
       <div class="field"><label>ערכים חשובים (לא חובה)</label>
-        ${n.values.map((v,i) => `<div class="row mb8"><input class="inp grow" placeholder="למשל: המוגלובין" value="${esc(v.label)}" oninput="ST.newDoc.values[${i}].label=this.value"/><input class="inp" style="width:38%;" placeholder="ערך" value="${esc(v.val)}" oninput="ST.newDoc.values[${i}].val=this.value"/></div>`).join('')}
+        ${n.values.map((v,i) => `<div class="row mb8"><input class="inp grow" aria-label="שם הערך" placeholder="למשל: המוגלובין" value="${esc(v.label)}" oninput="ST.newDoc.values[${i}].label=this.value"/><input class="inp" style="width:38%;" aria-label="הערך" placeholder="ערך" value="${esc(v.val)}" oninput="ST.newDoc.values[${i}].val=this.value"/></div>`).join('')}
         <button class="link" onclick="ST.newDoc.values.push({label:'',val:''});docForm()">+ עוד ערך</button>
         <div class="hint">מעתיקים מהדף שקיבלת. את הפירוש עושים עם הרופא/ה.</div>
       </div>
@@ -782,15 +999,12 @@ function onDocFile(input){
   if(!f) return;
   const img = new Image(), url = URL.createObjectURL(f);
   img.onload = () => {
-    let w = img.width, h = img.height, max = 1400;
+    let w = img.width, h = img.height, max = 1600;
     if(Math.max(w,h) > max){ const r = max / Math.max(w,h); w = Math.round(w*r); h = Math.round(h*r); }
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     c.getContext('2d').drawImage(img, 0, 0, w, h);
-    let q = .75, data = c.toDataURL('image/jpeg', q);
-    while(data.length > 900000 && q > .3){ q -= .1; data = c.toDataURL('image/jpeg', q); }
     URL.revokeObjectURL(url);
-    if(data.length > 950000) return toast('התמונה גדולה מדי', 'error');
-    ST.newDoc.image = data; docForm();
+    ST.newDoc.image = c.toDataURL('image/jpeg', .8); docForm();
   };
   img.onerror = () => toast('לא הצלחתי לפתוח את התמונה', 'error');
   img.src = url;
@@ -799,47 +1013,54 @@ async function saveDoc(){
   const n = ST.newDoc, btn = $('doc-save');
   if(!n.title.trim()) return toast('נא לתת שם לבדיקה', 'error');
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  const id = String(Date.now());
+  const doc = {id, title:n.title.trim(), date:n.date || todayStr(), note:(n.note||'').trim(),
+    values:n.values.filter(v => v.label.trim() && v.val.trim()).map(v => ({label:v.label.trim(), val:v.val.trim()})), hasImage:!!n.image};
   try {
-    await api('POST', '/docs', {...n, values:n.values.filter(v => v.label.trim() && v.val.trim())});
-    ST.newDoc = null; ST.docs = null; toast('✅ נשמר בתיק', 'success'); tabDocs();
-  } catch(e){ toast(e.message, 'error'); btn.disabled = false; btn.textContent = '💾 שמירה בתיק'; }
+    if(n.image) await L.set('img:' + id, n.image);
+    ST.docs = [doc, ...(ST.docs || [])];
+    await L.set('docs', ST.docs);
+    ST.newDoc = null; toast('✅ נשמר בתיק', 'success'); tabDocs();
+  } catch { toast('לא הצלחתי לשמור — אולי האחסון בטלפון מלא', 'error'); btn.disabled = false; btn.textContent = '💾 שמירה בתיק'; }
 }
 async function delDoc(id){
   if(!confirm('למחוק את הבדיקה?')) return;
-  try { await api('DELETE', '/docs/' + id); ST.docs = ST.docs.filter(d => d.id !== id); tabDocs(); } catch(e){ toast(e.message,'error'); }
+  ST.docs = ST.docs.filter(d => d.id !== id);
+  try { await L.set('docs', ST.docs); await L.del('img:' + id); } catch {}
+  tabDocs();
 }
 async function viewDoc(id){
-  modal('<div class="center small" style="padding:30px;">טוען תמונה...</div>');
-  try { const r = await api('GET', `/docs/${id}/image`); modal(r.image ? `<img src="${r.image}" alt="צילום הבדיקה"/><button class="btn btn-ghost btn-full mt8" onclick="closeModal()">סגירה</button>` : '<p class="sub">אין תמונה</p>'); }
-  catch(e){ closeModal(); toast(e.message,'error'); }
+  const img = await L.get('img:' + id);
+  modal(img ? `<img src="${img}" alt="צילום הבדיקה"/><button class="btn btn-ghost btn-full mt8" onclick="closeModal()">סגירה</button>` : '<p class="sub">התמונה לא נמצאה</p>');
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// יומן + צ׳אט
+// יומן (בטלפון בלבד)
 // ════════════════════════════════════════════════════════════════════════════
-async function loadJournal(){ try { ST.journal = await api('GET','/journal'); } catch { ST.journal = []; } }
+async function loadJournal(){ ST.journal = (await L.get('journal')) || []; }
 function tabJournal(){
-  if(!ST.journal){ page('<div class="center small" style="padding:40px;">טוען...</div>'); loadJournal().then(() => ST.tab===2 && tabJournal()); return; }
+  if(!ST.journal){ page('<div class="center small" style="padding:40px;">טוען...</div>'); loadJournal().then(() => ST.tab===2 && memTab()); return; }
   const canSpeak = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   page(`
-    <div style="font-size:19px;font-weight:700;" class="mb12">📔 היומן שלי</div>
+    <div class="mb12"><div style="font-size:19px;font-weight:700;">📔 היומן שלי</div><div class="small">🔒 שמור רק בטלפון שלך</div></div>
     <div class="card">
-      <textarea id="j-text" class="inp" placeholder="מה עבר עלייך היום? מה הרגשת? רגע שרוצים לזכור..."></textarea>
+      <textarea id="j-text" class="inp" aria-label="מה כתבת ביומן" placeholder="מה עבר עלייך היום? מה הרגשת? רגע שרוצים לזכור..."></textarea>
       <div class="row mt8">
         ${canSpeak ? `<button id="mic" class="mic" onclick="toggleMic()" aria-label="הקלטה">🎙️</button><span id="mic-lbl" class="small grow">אפשר גם לדבר — והטקסט ייכתב לבד</span>` : '<span class="grow"></span>'}
         <button id="j-save" class="btn btn-pri" onclick="saveJournal()">שמירה</button>
       </div>
     </div>
-    ${ST.journal.map(e => journalCard(e)).join('') || '<p class="small center mb12">היומן עוד ריק 🌸</p>'}
-    ${chatCard()}
+    ${ST.journal.map(journalCard).join('') || '<p class="small center mb12">היומן עוד ריק 🌸</p>'}
   `);
 }
-function journalCard(e, readOnly){
+function journalCard(e){
   const d = new Date(e.id);
+  const txt = `📔 ${e.week ? 'שבוע ' + e.week + ' · ' : ''}${d.getDate()}.${d.getMonth()+1}\n${e.text}`;
   return `<div class="card fin" style="padding:14px;">
-    <div class="row-sb mb8"><span class="badge">${e.week ? 'שבוע ' + e.week : ''} · ${d.getDate()}.${d.getMonth()+1}</span>
-      ${readOnly ? '' : `<button class="link" style="color:var(--red);" onclick="delJournal(${e.id})">מחיקה</button>`}</div>
-    <p style="font-size:15px;line-height:1.7;white-space:pre-wrap;">${esc(e.text)}</p></div>`;
+    <div class="row-sb mb8"><span class="badge">${e.week ? 'שבוע ' + e.week + ' · ' : ''}${d.getDate()}.${d.getMonth()+1}</span>
+      <button class="link" style="color:var(--red);" onclick="delJournal(${e.id})">מחיקה</button></div>
+    <p style="font-size:15px;line-height:1.7;white-space:pre-wrap;">${esc(e.text)}</p>
+    <a class="btn btn-wa btn-sm mt8" target="_blank" rel="noopener" href="${waLink(txt)}">שליחה לבן הזוג</a></div>`;
 }
 function toggleMic(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -856,39 +1077,477 @@ async function saveJournal(){
   const text = $('j-text').value.trim();
   if(!text) return toast('היומן ריק — כתבי משהו קודם', 'error');
   const p = preg(ST.user.dueDate);
-  $('j-save').disabled = true;
-  try { const r = await api('POST','/journal',{text, week:p?.weeks||0}); ST.journal.unshift({id:r.id, text, week:p?.weeks||0}); toast('✅ נשמר ביומן','success'); tabJournal(); }
-  catch(e){ toast(e.message,'error'); $('j-save').disabled = false; }
+  const entry = {id:Date.now(), text, week:p?.weeks || 0};
+  try { await L.set('journal', [entry, ...ST.journal]); ST.journal.unshift(entry); toast('✅ נשמר ביומן','success'); memTab(); }
+  catch { toast('לא הצלחתי לשמור בטלפון', 'error'); }
 }
 async function delJournal(id){
   if(!confirm('למחוק את הרשומה?')) return;
-  try { await api('DELETE','/journal/' + id); ST.journal = ST.journal.filter(e => e.id !== id); tabJournal(); } catch(e){ toast(e.message,'error'); }
+  ST.journal = ST.journal.filter(e => e.id !== id);
+  try { await L.set('journal', ST.journal); } catch {}
+  memTab();
 }
 
-const PROMPTS = ['מה מותר לאכול בהריון?','איך מקלים על בחילות?','מתי מרגישים בעיטות?','מה לארוז לתיק לידה?'];
-function chatCard(){
-  return `<div class="card" style="background:linear-gradient(145deg,#f5edf8,#faf3fb);border-color:rgba(196,168,212,.5);">
-    <div class="card-title">💬 שאלות על ההריון</div>
-    <div class="chips">${PROMPTS.map((p,i) => `<div class="chip" onclick="ask(PROMPTS[${i}])">${p}</div>`).join('')}</div>
-    <div id="chat" class="chat">${ST.chat.map(m => `<div class="msg ${m.r}">${esc(m.t)}</div>`).join('')}${ST.chatBusy ? '<div class="msg ai">כותבת... ✍️</div>' : ''}</div>
-    <div class="row"><input id="chat-in" class="inp grow" placeholder="שאלי כל שאלה..." onkeydown="if(event.key==='Enter')sendChat()"/><button class="btn btn-pri btn-sm" onclick="sendChat()" aria-label="שליחה">שליחה</button></div>
-    <div class="note mt8">מידע כללי בלבד, לא תחליף לרופא/ה. בדימום, ירידה בתנועות, כאב חזק או ירידת מים — פונים מיד למיון יולדות.</div>
+
+// ════════════════════════════════════════════════════════════════════════════
+// 💌 מכתב מהתינוק — כל שבוע. m = לאמא, p = לשותף/ה
+// ════════════════════════════════════════════════════════════════════════════
+const LETTERS = {
+  4:{m:'אמא! אני פה. עדיין קטנטן כמו פירור, אבל כבר עובד שעות נוספות. תנוחי, אני מטפל בעניינים 💛', p:'היי! הגעתי. אני עוד ממש קטן, אז את רוב העבודה עושה אמא. התפקיד שלך: לפנק אותה.'},
+  5:{m:'השבוע אני בונה לעצמי מערכת עצבים. אם את עייפה — זה בגללי. סליחה מראש 😇', p:'אני בונה עכשיו מוח קטנטן, וזה מעייף את אמא. כדאי לקחת עליך את ארוחת הערב.'},
+  6:{m:'אמא, יש לי לב! הוא דופק מהר מאוד, כאילו אני כבר מתרגש לפגוש אותך.', p:'שמעת? יש לי לב קטן שדופק! תחבק/י את אמא בשבילי.'},
+  7:{m:'גדלתי לגודל של מיני בורקס 🥐 ואני מגדל ידיים ורגליים קטנטנות. אם יש בחילות — קרקר ולימון, זה עובד.', p:'אני בגודל מיני בורקס! ואמא אולי מרגישה בחילות — ריחות חזקים במטבח השבוע: לא.'},
+  8:{m:'אני כבר זז שם בפנים, רק שאת עוד לא מרגישה. אני מתאמן לריקוד הגדול.', p:'אני זז! עוד לא מרגישים, אבל אני מתאמן. גם לך מותר לרקוד במטבח עם אמא.'},
+  9:{m:'יש לי אצבעות! עשר, ספרתי. טוב, לא באמת ספרתי, אבל הן שם 🖐️', p:'צמחו לי אצבעות. כשאצא, אחת מהן תיתפס לך חזק — מבטיח.'},
+  10:{m:'שלום מהרוגעלך שוקולד שלך 🍫 כל האיברים החשובים כבר במקום, ועכשיו רק לגדול.', p:'אני בגודל רוגעלך שוקולד. אמא אולי מתה לאחד כזה — שווה לבדוק.'},
+  11:{m:'אני מתמתח, מפהק ומתהפך. החדר שלי פה קטן, אבל הנוף מעולה.', p:'אני כבר מפהק! אם אמא מפהקת הרבה — זה בגללי. לתת לה לישון.'},
+  12:{m:'סיימנו שליש ראשון! 🎉 אמא, את גיבורה. מכאן זה אמור להיות קצת יותר קל.', p:'סוף שליש ראשון! מגיע לאמא משהו קטן לחגוג — פרחים, קינוח, או לפחות מילה טובה.'},
+  13:{m:'יש לי טביעות אצבע משלי. אני ייחודי לגמרי — בדיוק כמו אמא שלי.', p:'יש לי טביעות אצבע! כבר עכשיו אני אחד ויחיד.'},
+  14:{m:'אני מתחיל לעשות פרצופים. אם תראי אותי באולטרסאונד מעווה פנים — זה בכוונה 😜', p:'אני מתרגל פרצופים מצחיקים. כדאי לך גם להתאמן — נצטרך לעשות אותם הרבה.'},
+  15:{m:'אני כבר מרגיש אור דרך הבטן. תדליקי לי פנס קטן ותראי אם אני זז 🔦', p:'אני מרגיש אור! נסו ביחד להאיר פנס על הבטן ולראות מה קורה.'},
+  16:{m:'גדלתי לרוגעלך גדול! השרירים שלי מתחזקים, ובקרוב תרגישי אותי.', p:'אני מתחזק. עוד מעט אמא תרגיש אותי — וגם תורך יגיע.'},
+  17:{m:'אני לומד למצוץ ולבלוע. מתאמן לארוחות שלך, אמא 🍼', p:'אני מתאמן על אכילה. לך מותר להתאמן על שירי ערש.'},
+  18:{m:'אני שומע! את הלב שלך, את הבטן שלך שמקרקרת, ואת הקול שלך. דברי איתי 💛', p:'אני מתחיל לשמוע! תדבר/י אליי. כן, ממש — לבטן. אני מקשיב.'},
+  19:{m:'הגעתי לחצי הדרך! 🎈 מכאן כל שבוע מקרב אותנו לפגישה הראשונה.', p:'חצי דרך! זה זמן טוב לתכנן משהו נחמד ביחד, רק שניכם.'},
+  20:{m:'בגודל בורקס פטריות 🍄 ומתהפך כמו אלוף אולימפי. מרגישה פרפרים? זה אני.', p:'אמא אולי מרגישה אותי עכשיו כמו פרפרים. לשאול אותה איך זה מרגיש.'},
+  21:{m:'אני ישן ומתעורר לפי לוח זמנים משלי. וכן, הוא לא תמיד מתאים ללוח שלך 😅', p:'יש לי שעות ערות משלי — בעיקר כשאמא רוצה לישון. כרית נוספת לגב שלה תעזור.'},
+  22:{m:'אני מגדל גבות וריסים. אני רוצה להיראות טוב כשנכיר.', p:'יש לי גבות! עוד מעט יהיה לי גם על מה להרים אותן.'},
+  23:{m:'אני מזהה את הקול שלך. כשאת מדברת — אני נרגע. תמשיכי לספר לי דברים.', p:'אני מכיר את הקול של אמא, ואני רוצה להכיר גם את שלך. סיפור לפני השינה?'},
+  24:{m:'קרואסון שקדים, זה אני 🥐 הריאות שלי מתאמנות לנשימה הראשונה.', p:'אני בגודל קרואסון! וזה זמן טוב להתחיל לחשוב על שם... יש לנו משחק בשביל זה 😉'},
+  25:{m:'אני מקבל קצת שומן ומתחיל להיראות כמו תינוק אמיתי. מתכונן להיות חמוד.', p:'אני משמין, בכוונה. מצד שני, לא להעיר לאמא על שום דבר שקשור למשקל 🙃'},
+  26:{m:'אני מתאמן לפקוח עיניים. עוד קצת ואני רואה אותך.', p:'אני לומד לפקוח עיניים. אתה/את הפרצוף השני שאני הולך לראות — תתכונן/י.'},
+  27:{m:'סוף שליש שני! 🎉 אמא, עברנו כבר שני שלישים מהדרך ביחד.', p:'נכנסים לשליש האחרון! זמן להתחיל לחשוב על תיק לידה וחדר לתינוק.'},
+  28:{m:'יש לי שיהוקים! אם את מרגישה תקתוקים קטנים וקבועים — זה אני משהק 😄', p:'אני משהק! שימו יד על הבטן ותרגישו. מעכשיו גם כדאי לשים לב לתנועות שלי כל יום.'},
+  29:{m:'אני גדל מהר ותופס יותר מקום. אם קשה לך לנשום עמוק — זה אני דוחק. סליחה!', p:'נהיה לי צפוף פה, ולאמא קשה. כרית הריון ועיסוי גב יעשו פלאים.'},
+  30:{m:'שלושים! 🎂 אני חולם בלילה. אולי עלייך?', p:'אני חולם! וכדאי לך להתחיל לארוז את התיק ללידה — יש רשימה מוכנה באפליקציה.'},
+  31:{m:'אני מסובב את הראש מצד לצד ומגיב לאור ולקולות. אני כבר ממש מעורב.', p:'אני מגיב לקולות! שיר קבוע שאתם שרים לי — אני אזכור אותו אחר כך.'},
+  32:{m:'אני מתאמן לנשום, למצוץ ולפקוח עיניים — כל התרגילים לקראת היציאה.', p:'אני בתרגילים אחרונים. אתם גם: לבדוק את הדרך לבית החולים ואיפה חונים.'},
+  33:{m:'העצמות שלי מתחזקות, רק הגולגולת נשארת רכה — כדי שיהיה לי קל לצאת.', p:'אני כמעט מוכן. לוודא שיש סלקל ברכב — בלי זה לא משחררים אותנו הביתה.'},
+  34:{m:'אני כבר יודע לכווץ את העיניים מול אור חזק. ואת — את כבר יודעת שאת מדהימה?', p:'עוד כמה שבועות! זה הזמן לבשל ולהקפיא כמה ארוחות לימים הראשונים.'},
+  35:{m:'נהיה לי צפוף. אני כבר לא מתהפך כמו פעם, אבל עדיין זז ובועט. תמשיכי להרגיש אותי.', p:'צפוף לי פה! טלפון טעון ותיק מוכן ליד הדלת — מעכשיו כל יום אפשרי.'},
+  36:{m:'אני מתמקם עם הראש למטה, מתכונן ליציאה הגדולה. עוד קצת, אמא 💛', p:'אני מתמקם ליציאה. מספר הטלפון של בית החולים? במועדפים. יופי.'},
+  37:{m:'אני כמעט מוכן! כל יום עכשיו אני רק מוסיף עוד קצת שומן חמוד.', p:'אני כמעט מוכן. לשמור על הטלפון דלוק ועם סוללה, ולהיות זמין/ה 📱'},
+  38:{m:'אני מתאמן על הבכי הראשון. מבטיח לא להגזים... בהתחלה 😅', p:'עוד רגע נפגשים! כפתור "יוצאים ללידה" מחכה באפליקציה.'},
+  39:{m:'אני מוכן. מחכה רק לרגע המתאים. את תדעי — ואני כבר אוהב אותך.', p:'אני מחכה לרגע הנכון. נשימות עמוקות — את זה אתם עושים ביחד.'},
+  40:{m:'התאריך הגיע! אני אצא כשאהיה מוכן לגמרי. בינתיים — תנוחי, אמא. עוד רגע נפגשים 💛', p:'זה התאריך! אני עדיין מתארגן. לפנק את אמא ולהיות לידה — זה כל מה שצריך.'},
+};
+function letterFor(w){ return LETTERS[Math.max(4, Math.min(40, w))]; }
+function letterCard(dueDate, forPartner){
+  const p = preg(dueDate); if(!p || p.weeks < 4) return '';
+  const l = letterFor(p.weeks), txt = forPartner ? l.p : l.m;
+  const share = `💌 מכתב מהתינוק — שבוע ${p.weeks}\n\n"${txt}"\n\n— מאפליקציית שנינו 👶💛`;
+  return `<div class="card fin" style="background:linear-gradient(135deg,#FFF4F1,#FDF9F4);border-color:var(--rose);">
+    <div class="card-title">💌 מכתב מהתינוק · שבוע ${p.weeks}</div>
+    <p style="font-size:16px;line-height:1.75;">${esc(txt)}</p>
+    <a class="btn btn-wa btn-sm mt12" target="_blank" rel="noopener" href="${waLink(share)}">שיתוף בוואטסאפ</a>
   </div>`;
 }
-function sendChat(){ const v = $('chat-in').value.trim(); if(v) ask(v); }
-async function ask(q){
-  if(ST.chatBusy) return;
-  ST.chat.push({r:'user', t:q}); ST.chatBusy = true; refreshChat();
-  const p = preg(isPartner() ? ST.mom?.dueDate : ST.user.dueDate);
-  try { const r = await api('POST','/chat',{question:q, week:p?.weeks||0}); ST.chat.push({r:'ai', t:r.answer}); }
-  catch(e){ ST.chat.push({r:'ai', t:'לא הצלחתי לענות כרגע 🙏 ' + e.message}); }
-  ST.chatBusy = false; refreshChat();
+
+// ════════════════════════════════════════════════════════════════════════════
+// 🆘 מצב רוח — היא בוחרת, והוא מקבל הוראות בוואטסאפ
+// ════════════════════════════════════════════════════════════════════════════
+const MOODS = [
+  ['🤢','בחילות','להביא קרקרים, לימון וכוס מים קרים. היום — בלי ריחות חזקים במטבח 🙏'],
+  ['😴','עייפה מאוד','לקחת היום את הכלים, הכביסה וההשכבה, ולתת לה לנוח בלי רגשות אשם.'],
+  ['😭','רגישה','חיבוק ארוך, להקשיב בלי לנסות לפתור, ושוקולד לא יזיק.'],
+  ['😤','עצבנית','לא לשאול "זה ההורמונים?" 😅 פשוט להיות נחמד/ה ולהביא משהו טעים.'],
+  ['🤤','יש לי חשק','לשאול אותה בדיוק למה — ולצאת להביא. בלי שאלות.'],
+  ['🤕','כואב לי הגב','עיסוי עדין בגב התחתון, ובלילה כרית בין הברכיים.'],
+  ['🦶','רגליים נפוחות','להרים לה את הרגליים, להביא מים, ועיסוי כפות רגליים.'],
+  ['😰','לחוצה','לשבת יחד, לשאול מה מלחיץ, ולסגור ביחד צעד אחד קטן.'],
+  ['🥰','מרגישה מעולה','לנצל את זה! לצאת לדייט, לסרט או לטיול קצר ביחד.'],
+  ['🙄','אל תדבר איתי','לתת לה שקט, להשאיר שתייה ונשנוש ליד — ולבדוק שוב בעוד שעה 😉'],
+];
+function moodCard(){
+  return `<div class="card fin">
+    <div class="card-title">🆘 איך את היום? <span class="small" style="font-weight:400;">— נשלח לו הוראות</span></div>
+    <div class="chips">${MOODS.map((m,i) => `<a class="chip" style="text-decoration:none;" target="_blank" rel="noopener" href="${waLink(moodMsg(i))}">${m[0]} ${m[1]}</a>`).join('')}</div>
+  </div>`;
 }
-function refreshChat(){
-  const box = $('chat'); if(!box) return;
-  box.innerHTML = ST.chat.map(m => `<div class="msg ${m.r}">${esc(m.t)}</div>`).join('') + (ST.chatBusy ? '<div class="msg ai">כותבת... ✍️</div>' : '');
-  box.scrollTop = box.scrollHeight;
-  const inp = $('chat-in'); if(inp && !ST.chatBusy) inp.value = '';
+function moodMsg(i){
+  const [e, l, tip] = MOODS[i], nm = (ST.user?.fullName || '').split(' ')[0];
+  return `💛 עדכון מ${nm}: היום אני ${e} ${l}\n\n📋 המשימה שלך:\n${tip}\n\n— נשלח מאפליקציית שנינו`;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 💘 טינדר שמות
+// ════════════════════════════════════════════════════════════════════════════
+// [שם, מין: m=בן f=בת u=שניהם, משמעות]
+const NAMES = [
+  ['אורי','u','האור שלי'],['איתי','m','"אִתִּי" — מי שאיתי'],['אריאל','u','אריה של אל'],['דוד','m','אהוב'],['דניאל','m','אל הוא שופטי'],
+  ['יונתן','m','ה׳ נתן'],['נועם','u','נעימות'],['עומר','m','אלומת שיבולים'],['רועי','m','הרועה שלי'],['אלון','m','עץ חזק ונותן צל'],
+  ['גיא','m','עמק'],['יואב','m','ה׳ הוא אב'],['יובל','u','פלג מים; שנת שמחה'],['איתן','m','חזק ויציב'],['עמית','u','חבר, רֵעַ'],
+  ['אביב','u','עונת הפריחה'],['נדב','m','נדיב'],['עידן','m','תקופה'],['אלעד','m','אל לעַד'],['אופק','u','קו השמיים'],
+  ['אגם','u','מקווה מים'],['ליאור','u','אור לי'],['שקד','u','עץ שפורח ראשון'],['לביא','m','אריה'],['הראל','m','הר האל'],
+  ['אליה','u','אלי הוא ה׳'],['יאיר','m','יאיר את הדרך'],['נתנאל','m','אל נתן'],['רפאל','m','אל ריפא'],['מיכאל','m','מי כאל'],
+  ['גבריאל','m','גבורת אל'],['אוריאל','m','אורו של אל'],['עמרי','m','שם מקראי — מלך ישראל'],['תום','u','תמימות, שלמות'],['שי','u','מתנה'],
+  ['עילאי','m','עליון, נעלה'],['אורן','m','עץ ירוק-עד'],['אלמוג','u','יצור ים יפהפה'],['צור','m','סלע'],['ארבל','u','הר מעל הכנרת'],
+  ['איתמר','m','אי של תמרים'],['עזרא','m','עזרה'],['משה','m','נמשה מן המים'],['אברהם','m','אב המון גויים'],['יצחק','m','צחוק'],
+  ['יעקב','m','מן "עקב"'],['יוסף','m','יוסיף ה׳'],['אהרון','m','שם מקראי — הכהן הגדול'],['שמואל','m','שמו אל'],['חיים','m','חיים'],
+  ['מאיר','m','מפיץ אור'],['בארי','m','הבאר שלי'],['הלל','u','שבח'],['זוהר','u','אור בוהק'],['ים','u','ים'],
+  ['שחר','u','אור ראשון של הבוקר'],['אור','u','אור'],['רוני','u','שמחה, רינה'],['עדי','u','תכשיט'],['גל','u','גל בים'],
+  ['ניר','m','שדה חרוש'],['רון','u','שיר, רינה'],['ארי','m','אריה'],['אסף','m','שם מקראי — משורר בתהילים'],['אליאב','m','אלי הוא אב'],
+  ['נועה','f','שם מקראי — מבנות צלפחד'],['תמר','f','עץ התמר'],['שירה','f','שיר'],['יעל','f','יעלה — חיה חיננית'],['מיכל','f','שם מקראי — בת שאול'],
+  ['אביגיל','f','אבי — גילה ושמחה'],['הדס','f','צמח ריחני'],['טליה','f','טל של ה׳'],['עלמה','f','נערה צעירה'],['אלה','f','עץ האלה'],
+  ['רומי','f','רוממות, גובה'],['נגה','f','אור, זוהר'],['הילה','f','הילת אור'],['ענבר','f','אבן חמה ויקרה'],['מעיין','f','מקור מים'],
+  ['נוי','f','יופי'],['שני','f','צבע ארגמן'],['ליבי','f','הלב שלי'],['רחל','f','כבשה תמה'],['שרה','f','שׂרה, נסיכה'],
+  ['רבקה','f','שם מקראי — אם יעקב'],['לאה','f','שם מקראי — מאמהות האומה'],['אסתר','f','כוכב'],['רות','f','רעות, חברות'],['חנה','f','חן'],
+  ['דבורה','f','שם מקראי — נביאה ושופטת'],['אילת','f','צבייה'],['ליאל','f','לי — אל'],['גלי','f','הגל שלי'],['נעמה','f','נעימה'],
+  ['הודיה','f','תודה לה׳'],['אמונה','f','אמונה'],['אושר','u','שמחה'],['שלו','u','שקט ורוגע'],['אגת','f','?'],
+  ['ליה','f','לי — יה'],['אורין','f','אורן קטן'],['שקמה','f','עץ השקמה'],['כרמל','u','כרם אל; הר בצפון'],['גפן','u','גפן ענבים'],
+  ['ורד','f','פרח הוורד'],['נטע','u','שתיל'],['ספיר','u','אבן חן כחולה'],['עדן','u','גן עדן'],['פלג','m','נחל קטן'],
+  ['אליאנה','f','אלי ענני'],['מאיה','f','שם עברי-בינלאומי'],['אביה','f','אבי הוא ה׳'],['טוהר','u','טהרה, ניקיון'],['איילה','f','צבייה'],
+];
+const NAMES_OK = NAMES.filter(n => n[2] !== '?');
+let NM = null; // {likes, nos, partner, matches, filter}
+async function loadNames(){
+  try { NM = {...(await api('GET','/names')), filter: NM?.filter || ls.get('shn_nmf') || 'u'}; }
+  catch(e){ NM = {likes:[], nos:[], partner:null, matches:[], filter:'u', err:e.message}; }
+}
+function nameQueue(){
+  const seen = new Set([...NM.likes, ...NM.nos]);
+  const f = NM.filter;
+  return NAMES_OK.filter(n => !seen.has(n[0]) && (f === 'all' || n[1] === f || n[1] === 'u' || (f === 'u')));
+}
+function tabNames(){
+  if(!NM){ page('<div class="center small" style="padding:40px;">טוען...</div>'); loadNames().then(() => tabNames()); return; }
+  const q = nameQueue(), n = q[0];
+  const F = [['m','👦 בנים'],['f','👧 בנות'],['u','🤍 כל השמות']];
+  page(`
+    <div class="row-sb mb12"><div><div style="font-size:19px;font-weight:700;">💘 טינדר שמות</div>
+      <div class="small">${NM.partner ? `משחקים עם ${esc(NM.partner)} — כששניכם אוהבים, יש התאמה!` : 'כשהשותף/ה יתחבר/תתחבר — נראה את ההתאמות שלכם'}</div></div></div>
+    <div class="chips mb12">${F.map(([k,l]) => `<div class="chip${NM.filter===k?' on':''}" onclick="nameFilter('${k}')">${l}</div>`).join('')}</div>
+    ${n ? `<div id="ncard" class="card fin center" style="padding:34px 18px;touch-action:pan-y;user-select:none;">
+        <div class="small">${n[1]==='m' ? 'שם לבן' : n[1]==='f' ? 'שם לבת' : 'מתאים לשניהם'}</div>
+        <div style="font-size:52px;font-weight:800;color:var(--cin);line-height:1.2;margin:8px 0;">${esc(n[0])}</div>
+        <div class="sub">${esc(n[2])}</div>
+      </div>
+      <div class="row" style="justify-content:center;gap:28px;margin:6px 0 18px;">
+        <button class="cbtn" style="width:64px;height:64px;font-size:26px;" onclick="voteName('no')" aria-label="לא אוהב/ת">✖</button>
+        <button class="cbtn plus" style="width:64px;height:64px;font-size:28px;" onclick="voteName('like')" aria-label="אוהב/ת">❤️</button>
+      </div>
+      <p class="small center mb12">אפשר גם להחליק: ימינה ❤️ · שמאלה ✖</p>`
+      : `<div class="card center"><div style="font-size:40px;">🎉</div><p class="sub">עברת על כל השמות ברשימה הזו!<br>אפשר להחליף סינון, או להוסיף שם משלך.</p></div>`}
+    <div class="card"><div class="card-title">➕ שם שלא ברשימה</div>
+      <div class="row"><input id="own-name" class="inp grow" aria-label="שם משלך" placeholder="השם שלך"/><button class="btn btn-pri" onclick="addOwnName()">הוספה</button></div></div>
+    ${NM.matches.length ? `<div class="card" style="border-color:var(--cin);"><div class="card-title">💘 ההתאמות שלכם (${NM.matches.length})</div>
+      <div class="chips">${NM.matches.map(m => `<span class="chip on">${esc(m)}</span>`).join('')}</div>
+      <a class="btn btn-wa btn-sm mt12" target="_blank" rel="noopener" href="${waLink('💘 השמות ששנינו אהבנו:\n' + NM.matches.join(', '))}">שליחה בוואטסאפ</a></div>` : ''}
+    ${NM.likes.length ? `<div class="card"><div class="card-title">❤️ אהבתי (${NM.likes.length})</div>
+      <div class="chips">${NM.likes.map(m => `<span class="chip">${esc(m)} <button class="link" style="margin-inline-start:4px;" onclick="voteName('clear','${esc(m).replace(/'/g,'')}')" aria-label="הסרת ${esc(m)}">✕</button></span>`).join('')}</div></div>` : ''}
+    ${NM.nos.length ? `<div class="center"><button class="link" onclick="resetNos()">↺ להחזיר את ${NM.nos.length} השמות שפסלתי</button></div>` : ''}
+  `);
+  if(n) bindSwipe($('ncard'));
+}
+function nameFilter(k){ NM.filter = k; ls.set('shn_nmf', k); tabNames(); }
+let _voting = false;
+async function voteName(vote, name){
+  if(_voting) return;
+  const n = name || nameQueue()[0]?.[0]; if(!n) return;
+  _voting = true;
+  // עדכון מיידי במסך
+  NM.likes = NM.likes.filter(x => x !== n); NM.nos = NM.nos.filter(x => x !== n);
+  if(vote === 'like') NM.likes.push(n); if(vote === 'no') NM.nos.push(n);
+  if(vote === 'clear') NM.matches = NM.matches.filter(x => x !== n);
+  tabNames();
+  try {
+    const r = await api('POST','/names', {name:n, vote});
+    if(r.match){
+      if(!NM.matches.includes(n)) NM.matches.push(n);
+      tabNames();
+      modal(`<div class="center"><div style="font-size:56px;">💘</div><div style="font-size:26px;font-weight:800;color:var(--cin);">יש התאמה!</div>
+        <div style="font-size:40px;font-weight:800;margin:10px 0;">${esc(n)}</div><p class="sub mb12">גם ${esc(NM.partner || 'השותף/ה')} אהב/ה את השם הזה 🥰</p>
+        <button class="btn btn-pri btn-full" onclick="closeModal()">איזה כיף!</button></div>`);
+    }
+  } catch(e){ toast(e.message, 'error'); }
+  _voting = false;
+}
+async function addOwnName(){
+  const v = $('own-name').value.trim();
+  if(!v) return;
+  if(v.length > 40) return toast('שם ארוך מדי', 'error');
+  await voteName('like', v);
+  toast('❤️ נוסף לרשימה שלך', 'success');
+}
+async function resetNos(){
+  const list = [...NM.nos]; NM.nos = []; tabNames();
+  for(const n of list){ try { await api('POST','/names', {name:n, vote:'clear'}); } catch {} }
+}
+function bindSwipe(el){
+  if(!el) return;
+  let x0 = null, dx = 0;
+  el.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => { if(x0 === null) return; dx = e.clientX - x0; el.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`; });
+  const end = () => {
+    if(x0 === null) return; x0 = null; el.style.transition = 'transform .2s';
+    if(Math.abs(dx) > 90){ el.style.transform = `translateX(${dx > 0 ? 500 : -500}px)`; setTimeout(() => voteName(dx > 0 ? 'like' : 'no'), 150); }
+    else el.style.transform = '';
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 🚨 מצב לידה — טיימר צירים, תיק לידה, הודעה למשפחה (שמור בטלפון)
+// ════════════════════════════════════════════════════════════════════════════
+const BAG_DEFAULT = [
+  ['מסמכים','תעודת זהות'],['מסמכים','כרטיס רפואי (מודפס או בטלפון)'],['מסמכים','תוצאות הבדיקות האחרונות'],
+  ['לאמא','חלוק וכפכפים'],['לאמא','בגדים נוחים ליציאה'],['לאמא','חזיית הנקה'],['לאמא','תחבושות לאחר לידה'],['לאמא','תחתונים נוחים (כמה זוגות)'],
+  ['לאמא','מוצרי טיפוח ומברשת שיניים'],['לאמא','גומיות וסיכות לשיער'],['לאמא','שפתון לחות'],['לאמא','חטיפים ומים'],
+  ['לתינוק','בגד גוף + בגד יציאה'],['לתינוק','כובע וגרביים'],['לתינוק','שמיכה קטנה'],['לתינוק','סלקל מותקן ברכב'],
+  ['לשותף/ה','בגדים להחלפה'],['לשותף/ה','מטען וסוללה ניידת'],['לשותף/ה','חטיפים ושתייה'],
+];
+let LAB = null; // {bag:[{t,cat,done}], cx:[{s,e}]}
+async function loadLabor(){
+  const bag = await L.get('bag'), cx = await L.get('contractions');
+  LAB = { bag: bag || BAG_DEFAULT.map(([cat,t]) => ({cat, t, done:false})), cx: cx || [] };
+}
+const saveLab = () => Promise.all([L.set('bag', LAB.bag), L.set('contractions', LAB.cx)]).catch(() => toast('לא הצלחתי לשמור בטלפון', 'error'));
+function laborEntry(dueDate){
+  const p = preg(dueDate); if(!p || p.weeks < 28) return '';
+  return `<div class="card fin" style="background:linear-gradient(135deg,#FCEAEA,#FDF9F4);border-color:rgba(162,59,54,.35);">
+    <div class="card-title">🚨 מתכוננים ללידה</div>
+    <p class="sub mb12">טיימר צירים, תיק לידה והודעה למשפחה — הכול בלחיצה אחת.</p>
+    <button class="btn btn-danger btn-full" onclick="openLabor()">🚨 יוצאים ללידה / תיק לידה</button></div>`;
+}
+let _cxTimer = null;
+async function openLabor(){
+  if(!LAB) await loadLabor();
+  ST.labor = true; renderLabor();
+}
+function closeLabor(){ ST.labor = false; clearInterval(_cxTimer); _cxTimer = null; render(); }
+const mmss = ms => { const s = Math.round(ms/1000); return `${Math.floor(s/60)}:${pad(s%60)}`; };
+function cxStats(){
+  const done = LAB.cx.filter(c => c.e), hour = Date.now() - 3600e3, last = done.filter(c => c.s > hour);
+  if(last.length < 2) return null;
+  const durs = last.map(c => c.e - c.s), ints = last.slice(1).map((c,i) => c.s - last[i].s);
+  const avg = a => a.reduce((x,y) => x+y, 0) / a.length;
+  return {n:last.length, dur:avg(durs), int:avg(ints)};
+}
+function renderLabor(){
+  const open = LAB.cx.find(c => !c.e), forP = isPartner(), st = cxStats();
+  const nm = forP ? (ST.mom?.fullName || '').split(' ')[0] : (ST.user.fullName || '').split(' ')[0];
+  const famMsg = `💛 יצאנו ללידה! ${nm} והתינוק/ת בדרך 🚗\nנעדכן בהמשך — תחזיקו לנו אצבעות 🤞\n\n— נשלח מאפליקציית שנינו`;
+  const cats = [...new Set(LAB.bag.map(b => b.cat))], doneN = LAB.bag.filter(b => b.done).length;
+  $('app-tab-label').textContent = 'מצב לידה';
+  page(`
+    <div class="row mb12"><button class="back" onclick="closeLabor()" aria-label="חזרה">→</button><div style="font-size:19px;font-weight:700;">🚨 מצב לידה</div></div>
+
+    <div class="card center">
+      <div class="card-title" style="justify-content:center;">⏱️ טיימר צירים</div>
+      <div id="cx-now" style="font-size:44px;font-weight:800;color:${open ? 'var(--red)' : 'var(--brown)'};" aria-live="polite">${open ? mmss(Date.now() - open.s) : '0:00'}</div>
+      <button class="btn ${open ? 'btn-danger' : 'btn-pri'} btn-full mt8" style="padding:18px;font-size:18px;" onclick="cxToggle()">${open ? '⏹ הציר נגמר' : '▶️ התחיל ציר'}</button>
+      ${st ? `<div class="row mt12" style="justify-content:space-around;">
+        <div><div class="small">בשעה האחרונה</div><b style="font-size:18px;">${st.n} צירים</b></div>
+        <div><div class="small">כל</div><b style="font-size:18px;">${mmss(st.int)} דק׳</b></div>
+        <div><div class="small">אורך ממוצע</div><b style="font-size:18px;">${mmss(st.dur)}</b></div></div>` : ''}
+      ${LAB.cx.filter(c => c.e).length ? `<div class="mt12" style="text-align:right;">${LAB.cx.filter(c => c.e).slice(-6).reverse().map((c,i,a) => {
+          const prev = LAB.cx.filter(x => x.e)[LAB.cx.filter(x => x.e).indexOf(c) - 1];
+          return `<div class="row-sb small" style="padding:5px 0;border-bottom:1px solid var(--dough);"><span>${new Date(c.s).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span><span>אורך ${mmss(c.e - c.s)}</span><span>${prev ? 'הפרש ' + mmss(c.s - prev.s) : '—'}</span></div>`; }).join('')}
+        <button class="link mt8" onclick="cxReset()">איפוס הטיימר</button></div>` : ''}
+      <div class="note mt12" style="text-align:right;">ההנחיה המקובלת היא לצאת לבית החולים כשהצירים סדירים — בערך כל 5 דקות, כדקה כל אחד, במשך כשעה — אבל תמיד לפעול לפי מה שהרופא/ה או בית החולים הנחו אותך. ירידת מים, דימום, ירידה בתנועות או כאב חזק מאוד — יוצאים מיד.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📣 בדרך!</div>
+      <a class="btn btn-wa btn-full mb8" target="_blank" rel="noopener" href="${waLink(famMsg)}">הודעה למשפחה: יצאנו ללידה</a>
+      ${forP ? '' : `<button class="btn btn-ghost btn-full mb8" onclick="printCard()">🏥 הכרטיס הרפואי לבית החולים</button>`}
+      <a class="btn btn-ghost btn-full" href="tel:101">🚑 מד"א — 101</a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧳 תיק לידה <span class="small" style="font-weight:400;">(${doneN}/${LAB.bag.length})</span></div>
+      <div class="prog mb12"><div style="width:${Math.round(doneN / LAB.bag.length * 100)}%"></div></div>
+      ${cats.map(cat => `<div style="font-weight:700;margin:10px 0 6px;">${esc(cat)}</div>` + LAB.bag.map((b,i) => b.cat !== cat ? '' :
+        `<div class="med${b.done ? ' done' : ''}" onclick="bagToggle(${i})"><div class="chk">${b.done ? '✓' : ''}</div><div class="grow">${esc(b.t)}</div>
+          <button class="link" style="color:var(--taupe);" onclick="event.stopPropagation();bagDel(${i})" aria-label="הסרת ${esc(b.t)}">✕</button></div>`).join('')).join('')}
+      <div class="row mt12"><input id="bag-new" class="inp grow" aria-label="פריט חדש לתיק" placeholder="להוסיף פריט..."/><button class="btn btn-pri" onclick="bagAdd()">הוספה</button></div>
+    </div>
+  `);
+  clearInterval(_cxTimer); _cxTimer = null;
+  if(open) _cxTimer = setInterval(() => { const el = $('cx-now'); if(!el || !ST.labor) return clearInterval(_cxTimer); el.textContent = mmss(Date.now() - open.s); }, 1000);
+}
+function cxToggle(){
+  const open = LAB.cx.find(c => !c.e);
+  if(open) open.e = Date.now(); else LAB.cx.push({s:Date.now(), e:null});
+  if(LAB.cx.length > 300) LAB.cx = LAB.cx.slice(-300);
+  saveLab(); renderLabor();
+}
+function cxReset(){ if(!confirm('לאפס את רשימת הצירים?')) return; LAB.cx = []; saveLab(); renderLabor(); }
+function bagToggle(i){ LAB.bag[i].done = !LAB.bag[i].done; saveLab(); renderLabor(); }
+function bagDel(i){ LAB.bag.splice(i,1); saveLab(); renderLabor(); }
+function bagAdd(){ const v = $('bag-new').value.trim(); if(!v) return; LAB.bag.push({cat:'שלי', t:v.slice(0,80), done:false}); saveLab(); renderLabor(); }
+
+// ════════════════════════════════════════════════════════════════════════════
+// 📖 ספר ההריון שלנו (שמור בטלפון) + היומן — בלשונית "זיכרונות"
+// ════════════════════════════════════════════════════════════════════════════
+const MOMENTS = ['🩷 הבדיקה החיובית','💓 שמענו את הדופק','🖼️ האולטרסאונד הראשון','🎀 גילינו מה יהיה','🦶 הבעיטה הראשונה','🛏️ החדר של התינוק','🎉 מסיבת ההריון'];
+let BOOK = null; // {weeks:{[w]:{text,img:bool}}, moments:[{id,title,text,date,img:bool}], birth:{name,date,time,weight,text,img:bool}}
+async function loadBook(){ BOOK = (await L.get('book')) || {weeks:{}, moments:[], birth:{}}; }
+const saveBook = () => L.set('book', BOOK);
+function memTab(){
+  ST.memSub = ST.memSub || 'book';
+  const seg = `<div class="chips mb12"><div class="chip${ST.memSub==='book'?' on':''}" onclick="ST.memSub='book';memTab()">📖 ספר ההריון</div><div class="chip${ST.memSub==='journal'?' on':''}" onclick="ST.memSub='journal';memTab()">📔 יומן</div></div>`;
+  if(ST.memSub === 'journal'){ tabJournal(); $('app-page').insertAdjacentHTML('afterbegin', seg); return; }
+  tabBook(seg);
+}
+async function tabBook(seg){
+  if(!BOOK){ page(seg + '<div class="center small" style="padding:40px;">טוען...</div>'); await loadBook(); if(ST.tab === 2 && ST.memSub === 'book') tabBook(seg); return; }
+  const p = preg(ST.user.dueDate), cur = p ? Math.max(4, Math.min(42, p.weeks)) : null;
+  const filled = Object.keys(BOOK.weeks).filter(w => BOOK.weeks[w].img || BOOK.weeks[w].text).length;
+  const thumbs = await Promise.all(Object.keys(BOOK.weeks).map(async w => [w, BOOK.weeks[w].img ? await L.get('bimg:w' + w) : null]));
+  const T = Object.fromEntries(thumbs);
+  const weeks = cur ? Array.from({length: cur - 3}, (_,i) => cur - i) : [];
+  page(`${seg}
+    <div class="card fin center" style="background:linear-gradient(135deg,var(--roseLt),var(--vanilla));">
+      <div style="font-size:40px;">📖</div><div class="card-title" style="justify-content:center;">ספר ההריון שלנו</div>
+      <p class="sub mb12">תמונת בטן ומשפט קטן בכל שבוע — ובסוף ספר מעוצב, מוכן להדפסה ולשמירה לכל החיים.</p>
+      <div class="small mb8">${filled} שבועות מתועדים · ${BOOK.moments.length} רגעים</div>
+      <button class="btn btn-pri btn-full" onclick="makeBook()">✨ יצירת הספר</button>
+    </div>
+    ${cur ? `<div class="card fin"><div class="card-title">📸 שבוע ${cur} — השבוע</div>${weekEditor(cur, T[cur])}</div>` : `<div class="note mb12">כדי לתעד שבועות צריך תאריך לידה בפרופיל.</div>`}
+    ${weeks.length > 1 ? `<div class="card"><div class="card-title">🗓️ כל השבועות</div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">${weeks.slice(1).map(w => `<button onclick="editWeek(${w})" aria-label="שבוע ${w}" style="aspect-ratio:1;border-radius:12px;border:1.5px solid var(--dough);background:${T[w] ? `url(${T[w]}) center/cover` : 'var(--vanilla)'};font:inherit;font-weight:700;color:${T[w] ? '#fff' : 'var(--taupe)'};text-shadow:${T[w] ? '0 1px 4px #000' : 'none'};cursor:pointer;">${w}${BOOK.weeks[w]?.text && !T[w] ? ' ✍️' : ''}</button>`).join('')}</div></div>` : ''}
+    <div class="card"><div class="card-title">✨ רגעים מיוחדים</div>
+      ${BOOK.moments.map(m => `<div class="lrow" style="cursor:pointer;" onclick="editMoment('${m.id}')"><div class="ic">${m.img ? '🖼️' : '✍️'}</div><div class="grow"><b>${esc(m.title)}</b><div class="small">${fmtDate(m.date)}${m.text ? ' · ' + esc(m.text.slice(0,40)) : ''}</div></div></div>`).join('')}
+      <div class="chips mt8">${MOMENTS.filter(t => !BOOK.moments.some(m => m.title === t)).map(t => `<div class="chip" onclick="newMoment('${t}')">+ ${t}</div>`).join('')}<div class="chip" onclick="newMoment('')">+ רגע אחר</div></div>
+    </div>
+    <div class="card"><div class="card-title">👶 ברוך הבא לעולם</div>
+      <p class="sub mb12">העמוד האחרון בספר — ממלאים אחרי הלידה.</p>
+      <button class="btn btn-sec btn-full" onclick="editBirth()">${BOOK.birth?.name ? '✏️ ' + esc(BOOK.birth.name) : '+ מילוי עמוד הלידה'}</button></div>
+  `);
+}
+// עורך כללי: תמונה + טקסט. target = {kind:'week'|'moment'|'birth', id}
+let BE = null;
+function weekEditor(w, img){
+  const t = BOOK.weeks[w]?.text || '';
+  return `${img ? `<img src="${img}" alt="תמונת בטן שבוע ${w}" style="width:100%;border-radius:14px;margin-bottom:8px;"/>` : ''}
+    <div class="row mb8"><button class="btn btn-sec grow" onclick="bookPhoto('week',${w},true)">📷 צילום</button><button class="btn btn-ghost grow" onclick="bookPhoto('week',${w},false)">🖼️ מהגלריה</button></div>
+    <textarea id="wk-text-${w}" class="inp" aria-label="משפט לשבוע ${w}" placeholder="משפט קטן על השבוע: מה הרגשת, מה קרה, מה אכלת 3 פעמים 😄">${esc(t)}</textarea>
+    <button class="btn btn-pri btn-full mt8" onclick="saveWeekText(${w})">💾 שמירה</button>`;
+}
+async function editWeek(w){
+  const img = BOOK.weeks[w]?.img ? await L.get('bimg:w' + w) : null;
+  modal(`<div class="card-title">📸 שבוע ${w}</div>${weekEditor(w, img)}<button class="btn btn-ghost btn-full mt8" onclick="closeModal()">סגירה</button>`);
+}
+async function saveWeekText(w){
+  const t = ($('wk-text-' + w)?.value || '').trim().slice(0, 400);
+  BOOK.weeks[w] = {...(BOOK.weeks[w] || {}), text:t};
+  try { await saveBook(); toast('✅ נשמר בספר', 'success'); closeModal(); memTab(); } catch { toast('לא הצלחתי לשמור בטלפון', 'error'); }
+}
+function bookPhoto(kind, id, cam){
+  BE = {kind, id};
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if(cam) inp.capture = 'environment';
+  inp.onchange = () => onBookFile(inp); inp.click();
+}
+function shrink(file, max=1400){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { let w = img.width, h = img.height; if(Math.max(w,h) > max){ const r = max/Math.max(w,h); w = Math.round(w*r); h = Math.round(h*r); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img,0,0,w,h); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); };
+    img.onerror = rej; img.src = url;
+  });
+}
+async function onBookFile(inp){
+  const f = inp.files && inp.files[0]; if(!f || !BE) return;
+  try {
+    const data = await shrink(f), {kind, id} = BE;
+    if(kind === 'week'){ await L.set('bimg:w' + id, data); BOOK.weeks[id] = {...(BOOK.weeks[id] || {}), img:true}; }
+    if(kind === 'moment'){ await L.set('bimg:m' + id, data); const m = BOOK.moments.find(x => x.id === id); if(m) m.img = true; }
+    if(kind === 'birth'){ await L.set('bimg:birth', data); BOOK.birth = {...(BOOK.birth || {}), img:true}; }
+    await saveBook(); toast('✅ התמונה נשמרה', 'success');
+    closeModal();
+    if(kind === 'moment') return editMoment(id);
+    if(kind === 'birth') return editBirth();
+    memTab();
+  } catch { toast('לא הצלחתי לשמור את התמונה — אולי האחסון מלא', 'error'); }
+}
+function newMoment(title){
+  const m = {id:String(Date.now()), title: title || '✨ רגע מיוחד', text:'', date:todayStr(), img:false};
+  BOOK.moments.push(m); saveBook(); editMoment(m.id);
+}
+async function editMoment(id){
+  const m = BOOK.moments.find(x => x.id === id); if(!m) return;
+  const img = m.img ? await L.get('bimg:m' + id) : null;
+  modal(`<div class="card-title">✨ רגע מיוחד</div>
+    <div class="field"><label for="mo-title">כותרת</label><input id="mo-title" class="inp" value="${esc(m.title)}"/></div>
+    <div class="field"><label for="mo-date">תאריך</label><input id="mo-date" class="inp" type="date" value="${m.date}"/></div>
+    ${img ? `<img src="${img}" alt="${esc(m.title)}" style="width:100%;border-radius:14px;margin-bottom:8px;"/>` : ''}
+    <div class="row mb8"><button class="btn btn-sec grow" onclick="momentSave('${id}',true);bookPhoto('moment','${id}',true)">📷 צילום</button><button class="btn btn-ghost grow" onclick="momentSave('${id}',true);bookPhoto('moment','${id}',false)">🖼️ מהגלריה</button></div>
+    <div class="field"><label for="mo-text">מה קרה?</label><textarea id="mo-text" class="inp">${esc(m.text)}</textarea></div>
+    <button class="btn btn-pri btn-full mb8" onclick="momentSave('${id}')">💾 שמירה</button>
+    <div class="row"><button class="btn btn-ghost grow" onclick="closeModal();memTab()">סגירה</button><button class="btn btn-danger grow" onclick="momentDel('${id}')">מחיקה</button></div>`);
+}
+async function momentSave(id, quiet){
+  const m = BOOK.moments.find(x => x.id === id); if(!m) return;
+  m.title = ($('mo-title')?.value || m.title).trim().slice(0,60) || m.title;
+  m.date = $('mo-date')?.value || m.date; m.text = ($('mo-text')?.value || '').trim().slice(0,600);
+  await saveBook().catch(() => {});
+  if(!quiet){ toast('✅ נשמר בספר', 'success'); closeModal(); memTab(); }
+}
+async function momentDel(id){
+  if(!confirm('למחוק את הרגע הזה מהספר?')) return;
+  BOOK.moments = BOOK.moments.filter(x => x.id !== id); await L.del('bimg:m' + id).catch(() => {});
+  await saveBook().catch(() => {}); closeModal(); memTab();
+}
+async function editBirth(){
+  const b = BOOK.birth || {}, img = b.img ? await L.get('bimg:birth') : null;
+  modal(`<div class="card-title">👶 ברוך הבא לעולם</div>
+    ${img ? `<img src="${img}" alt="התינוק" style="width:100%;border-radius:14px;margin-bottom:8px;"/>` : ''}
+    <div class="row mb8"><button class="btn btn-sec grow" onclick="birthSave(true);bookPhoto('birth','b',true)">📷 צילום</button><button class="btn btn-ghost grow" onclick="birthSave(true);bookPhoto('birth','b',false)">🖼️ מהגלריה</button></div>
+    <div class="field"><label for="bi-name">שם</label><input id="bi-name" class="inp" value="${esc(b.name||'')}"/></div>
+    <div class="row"><div class="field grow"><label for="bi-date">תאריך</label><input id="bi-date" class="inp" type="date" value="${esc(b.date||'')}"/></div>
+      <div class="field" style="width:42%;"><label for="bi-time">שעה</label><input id="bi-time" class="inp" type="time" value="${esc(b.time||'')}"/></div></div>
+    <div class="field"><label for="bi-weight">משקל</label><input id="bi-weight" class="inp" placeholder="למשל 3.2 ק״ג" value="${esc(b.weight||'')}"/></div>
+    <div class="field"><label for="bi-text">כמה מילים</label><textarea id="bi-text" class="inp" placeholder="הרגע שנפגשנו...">${esc(b.text||'')}</textarea></div>
+    <button class="btn btn-pri btn-full mb8" onclick="birthSave()">💾 שמירה</button><button class="btn btn-ghost btn-full" onclick="closeModal()">סגירה</button>`);
+}
+async function birthSave(quiet){
+  const g = id => ($(id)?.value || '').trim();
+  BOOK.birth = {...(BOOK.birth || {}), name:g('bi-name').slice(0,60), date:g('bi-date'), time:g('bi-time'), weight:g('bi-weight').slice(0,20), text:g('bi-text').slice(0,600)};
+  await saveBook().catch(() => {});
+  if(!quiet){ toast('✅ נשמר בספר', 'success'); closeModal(); memTab(); }
+}
+// יצירת הספר — עמוד מעוצב להדפסה / שמירה כ-PDF
+async function makeBook(){
+  const u = ST.user, w = window.open('', '_blank');
+  if(!w) return toast('הדפדפן חסם חלון חדש — אשרי חלונות קופצים', 'error');
+  w.document.write('<p style="font-family:Arial;text-align:center;margin-top:40vh;">מכינה את הספר... 📖</p>');
+  const weeks = Object.keys(BOOK.weeks).map(Number).filter(k => BOOK.weeks[k].img || BOOK.weeks[k].text).sort((a,b) => a-b);
+  const imgs = {};
+  for(const k of weeks) if(BOOK.weeks[k].img) imgs['w' + k] = await L.get('bimg:w' + k);
+  for(const m of BOOK.moments) if(m.img) imgs['m' + m.id] = await L.get('bimg:m' + m.id);
+  if(BOOK.birth?.img) imgs.birth = await L.get('bimg:birth');
+  const names = [u.fullName, u.partnerName].filter(Boolean).map(n => esc(n.split(' ')[0])).join(' & ');
+  const moments = [...BOOK.moments].sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const b = BOOK.birth || {};
+  const pg = inner => `<section class="pg">${inner}</section>`;
+  const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ספר ההריון שלנו</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&family=Suez+One&display=swap" rel="stylesheet">
+  <style>
+  @page{size:A5;margin:0}*{box-sizing:border-box}body{margin:0;background:#eee;font-family:Heebo,Arial,sans-serif;color:#3D2B1F}
+  .pg{width:148mm;height:210mm;margin:10px auto;background:#FDF6EE;padding:14mm 12mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;page-break-after:always;break-after:page;overflow:hidden;position:relative}
+  .pg::after{content:'';position:absolute;inset:6mm;border:1.5px solid #E8C9B5;border-radius:6mm;pointer-events:none}
+  h1{font-family:'Suez One',Heebo,serif;font-size:40px;color:#A85D3D;margin:8px 0}
+  h2{font-family:'Suez One',Heebo,serif;font-size:26px;color:#A85D3D;margin:4px 0 8px}
+  .ph{width:100%;max-height:120mm;object-fit:cover;border-radius:5mm;box-shadow:0 3px 12px rgba(0,0,0,.15)}
+  .tx{font-size:15px;line-height:1.7;margin-top:10px;max-width:115mm;white-space:pre-wrap}
+  .sm{font-size:12px;color:#7a6658}.pa{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:6px;font-size:13px;color:#7a6658}
+  .bar{position:sticky;top:0;background:#3D2B1F;color:#fff;text-align:center;padding:10px;z-index:9}
+  .bar button{background:#A85D3D;color:#fff;border:0;border-radius:99px;padding:10px 22px;font:inherit;font-weight:700;font-size:16px}
+  @media screen and (max-width:600px){.pg{width:94vw;height:auto;aspect-ratio:148/210;padding:7vw 6vw}h1{font-size:30px}.ph{max-height:60%;width:auto;max-width:100%}}
+  @media print{body{background:none}.bar{display:none}.pg{margin:0;width:148mm;height:210mm;aspect-ratio:auto}}
+  </style></head><body>
+  <div class="bar"><button onclick="print()">🖨️ הדפסה / שמירה כ-PDF</button><div class="sm" style="color:#f5e6da;margin-top:4px;">בחלון ההדפסה בוחרים "שמירה כ-PDF", ואת הקובץ שולחים לכל מקום שמדפיס אלבומים</div></div>
+  ${pg(`<div style="font-size:70px;">👶💛</div><h1>ההריון שלנו</h1><div style="font-size:22px;font-weight:700;">${names}</div>${u.dueDate ? `<div class="sm" style="margin-top:10px;">תאריך משוער: ${fmtDate(normDate(u.dueDate))}</div>` : ''}`)}
+  ${weeks.map(k => { const pa = pastryFor(k); return pg(`<h2>שבוע ${k}</h2>${imgs['w'+k] ? `<img class="ph" src="${imgs['w'+k]}" alt="">` : ''}
+      <div class="pa">${pa.svg(46)}<span>בגודל של ${pa.he}</span></div>${BOOK.weeks[k].text ? `<div class="tx">${esc(BOOK.weeks[k].text)}</div>` : ''}`); }).join('')}
+  ${moments.map(m => pg(`<h2>${esc(m.title)}</h2>${m.date ? `<div class="sm">${fmtDate(m.date)}</div>` : ''}${imgs['m'+m.id] ? `<img class="ph" style="margin-top:8px" src="${imgs['m'+m.id]}" alt="">` : ''}${m.text ? `<div class="tx">${esc(m.text)}</div>` : ''}`)).join('')}
+  ${(b.name || imgs.birth) ? pg(`<h1 style="font-size:32px;">ברוך הבא לעולם</h1>${imgs.birth ? `<img class="ph" src="${imgs.birth}" alt="">` : ''}
+      ${b.name ? `<div style="font-size:30px;font-weight:800;margin-top:10px;">${esc(b.name)}</div>` : ''}
+      <div class="sm" style="font-size:14px;margin-top:4px;">${[b.date ? fmtDate(b.date) : '', b.time, b.weight].filter(Boolean).map(esc).join(' · ')}</div>${b.text ? `<div class="tx">${esc(b.text)}</div>` : ''}`) : ''}
+  ${pg(`<div style="font-size:40px;">💛</div><div class="tx" style="font-size:18px;">הסיפור שלנו רק מתחיל</div><div class="sm" style="margin-top:30px;">נוצר באפליקציית שנינו</div>`)}
+  </body></html>`;
+  w.document.open(); w.document.write(html); w.document.close();
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -901,53 +1560,49 @@ function tabPartner(){
     return page(`<div class="card fin center" style="border-color:var(--cin);">
       <div style="font-size:44px;">💛</div><div class="card-title" style="justify-content:center;">בקשת חיבור</div>
       <p class="sub"><b>${esc(p.name)}</b><br><span dir="ltr">${esc(p.email)}</span><br>רוצה להתחבר אלייך כשותף/ה.</p>
-      <p class="small mt8 mb12">רק אם זה האדם שהזמנת — אשרי. אחרי החיבור תבחרי מה לשתף.</p>
+      <p class="small mt8 mb12">רק אם זה האדם שהזמנת — אשרי.</p>
       <div class="row"><button class="btn btn-green grow" onclick="respond(true)">אישור</button><button class="btn btn-danger grow" onclick="respond(false)">דחייה</button></div></div>`);
   }
+  const what = `<div class="card"><div class="card-title">👀 מה השותף/ה רואה?</div>
+      <div class="lrow"><div class="ic">✅</div><div class="grow small">השבוע, גודל התינוק, המשימה הזוגית, הבדיקות הקרובות והזכויות</div></div>
+      <div class="lrow"><div class="ic">🔒</div><div class="grow small">בדיקות, תרופות ויומן — לא. רק מה שתבחרי לשלוח בכפתור "שליחה לבן הזוג"</div></div></div>`;
   if(u.partnerUid){
-    const s = u.share || {};
-    return page(`<div class="card fin center"><div style="font-size:44px;">👫</div><div class="card-title" style="justify-content:center;">מחוברים: ${esc(u.partnerName || 'השותף/ה')}</div>
-      <p class="sub">השבוע, הבדיקות הקרובות והמשימה הזוגית מוצגים אצלו/ה תמיד.</p></div>
-      <div class="card"><div class="card-title">🔒 מה עוד לשתף?</div>
-        ${shareRow('meds','💊 תרופות והיום שלי','תרופות, בעיטות ומים של היום', s.meds)}
-        ${shareRow('docs','📁 התיק הרפואי','שמות הבדיקות והערכים (בלי התמונות)', s.docs)}
-        ${shareRow('journal','📔 היומן','הרשומות שלך ביומן', s.journal)}
-      </div>
+    return page(`<div class="card fin center"><div style="font-size:44px;">👫</div><div class="card-title" style="justify-content:center;">מחוברים: ${esc(u.partnerName || 'השותף/ה')}</div></div>
+      ${what}
       <button class="btn btn-danger btn-full" onclick="unlink()">ניתוק החיבור</button>`);
   }
   page(`<div class="card fin center">
       <div style="font-size:48px;">💛</div><div class="card-title" style="justify-content:center;">מזמינים את השותף/ה</div>
-      <p class="sub mb12">שולחים קישור בוואטסאפ. הוא/היא נרשמים, ואת מאשרת — רק אז מתחברים.</p>
-      ${u.inviteCode ? inviteBox(u.inviteCode) : `<button id="code-btn" class="btn btn-pri btn-full" onclick="makeCode()">יצירת קישור הזמנה</button>`}
-    </div>`);
+      <p class="sub mb12">החשבון שלו/ה כלול. שולחים קישור בוואטסאפ, הוא/היא נרשמים, ואת מאשרת.</p>
+      ${u.inviteCode ? inviteBox(u.inviteCode) : `<button class="btn btn-pri btn-full" onclick="makeCode()">יצירת קישור הזמנה</button>`}
+    </div>${what}`);
 }
 function inviteBox(code){
   const link = location.origin + '/?join=' + code;
   const msg = `💛 הצטרף/י אליי לאפליקציית ההריון "שנינו" — נעקוב יחד אחרי ההריון שבוע אחרי שבוע.\n${link}\nקוד: ${code}`;
-  return `<div id="invite-code" style="font-size:30px;font-weight:800;letter-spacing:6px;color:var(--cin);margin:6px 0;" dir="ltr">${code}</div>
-    <a class="btn btn-wa btn-full" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a>
+  return `<div style="font-size:30px;font-weight:800;letter-spacing:6px;color:var(--cin);margin:6px 0;" dir="ltr">${code}</div>
+    <a class="btn btn-wa btn-full" target="_blank" rel="noopener" href="${waLink(msg)}">שליחה בוואטסאפ</a>
     <p class="small mt8">הקוד תקף לשבוע. <button class="link" onclick="makeCode()">קוד חדש</button></p>`;
 }
-const shareRow = (k, t, s, on) => `<div class="row-sb lrow"><div><b style="font-size:15px;">${t}</b><div class="small">${s}</div></div><button class="toggle${on?' on':''}" onclick="toggleShare('${k}')" aria-label="${t}"></button></div>`;
 async function makeCode(){
   try { const r = await api('POST','/partner/code'); ST.user.inviteCode = r.code; tabPartner(); } catch(e){ toast(e.message,'error'); }
 }
 async function respond(approve){
   try {
     await api('POST','/partner/respond',{approve});
-    ST.user = await api('GET','/profile');
+    Object.assign(ST.user, await api('GET','/profile'));
+    if(!approve) delete ST.user.pendingPartner;
     toast(approve ? '💛 מחוברים!' : 'הבקשה נדחתה', approve ? 'success' : 'info');
     renderTabbar(); tabPartner();
   } catch(e){ toast(e.message,'error'); }
 }
-async function toggleShare(k){
-  const s = ST.user.share = {meds:false, docs:false, journal:false, ...(ST.user.share||{})};
-  s[k] = !s[k]; tabPartner();
-  try { await api('PUT','/profile',{share:s}); } catch(e){ toast(e.message,'error'); }
-}
 async function unlink(){
-  if(!confirm('לנתק את החיבור? השותף/ה לא יראה יותר את הנתונים שלך.')) return;
-  try { await api('POST','/partner/unlink'); toast('החיבור נותק'); if(isPartner()){ ST.mom = null; return boot(); } ST.user = await api('GET','/profile'); render(); } catch(e){ toast(e.message,'error'); }
+  if(!confirm('לנתק את החיבור? החשבון של השותף/ה יימחק, ואפשר יהיה להזמין מחדש.')) return;
+  try {
+    await api('POST','/partner/unlink'); toast('החיבור נותק');
+    if(isPartner()) return logout(true);
+    delete ST.user.partnerUid; delete ST.user.partnerName; render();
+  } catch(e){ toast(e.message,'error'); }
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -955,20 +1610,21 @@ async function unlink(){
 // ════════════════════════════════════════════════════════════════════════════
 const F = (id, label, val, type='text', ph='') => `<div class="field"><label for="p-${id}">${label}</label><input id="p-${id}" class="inp" type="${type}" value="${esc(val||'')}" placeholder="${ph}"/></div>`;
 function tabProfile(){
-  const u = ST.user;
-  ST.medsEdit = ST.medsEdit || JSON.parse(JSON.stringify(u.meds || []));
+  const u = ST.user, l = ST.local;
+  ST.medsEdit = ST.medsEdit || JSON.parse(JSON.stringify(l.meds || []));
   page(`
     <div class="center mb12"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--cin),var(--rose));display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;font-weight:700;margin:0 auto 6px;">${esc((u.fullName||'?')[0])}</div>
-      <div style="font-size:18px;font-weight:700;">${esc(u.fullName)}</div><div class="small" dir="ltr">${esc(u.email)}</div></div>
+      <div style="font-size:18px;font-weight:700;">${esc(u.fullName)}</div><div class="small" dir="ltr">${esc(u.email)}</div>
+      ${u.accessEnd ? `<div class="small mt8">החשבון פעיל עד ${fmtDate(u.accessEnd)}</div>` : ''}</div>
 
     <div class="card"><div class="card-title">🤰 ההריון</div>
       ${F('dueDate','תאריך לידה משוער', normDate(u.dueDate), 'date')}
       <div class="hint" style="margin-top:-6px;margin-bottom:12px;">השבוע מחושב מהתאריך הזה אוטומטית, כל יום.</div>
       ${F('fullName','שם מלא', u.fullName)}
-      ${F('fund','קופת חולים', u.fund, 'text', 'כללית / מכבי / מאוחדת / לאומית')}
-      ${F('doctor','רופא/ה או מיילדת', u.doctor)}
-      ${F('clinic','מרפאה', u.clinic)}
-      ${F('hospital','בית חולים ללידה', u.hospital)}
+      ${F('fund','קופת חולים', l.fund, 'text', 'כללית / מכבי / מאוחדת / לאומית')}
+      ${F('doctor','רופא/ה או מיילדת', l.doctor)}
+      ${F('clinic','מרפאה', l.clinic)}
+      ${F('hospital','בית חולים ללידה', l.hospital)}
     </div>
 
     <div class="card"><div class="card-title">💊 תרופות ותוספים</div>
@@ -977,27 +1633,37 @@ function tabProfile(){
     </div>
 
     <div class="card"><div class="card-title">🏥 פרטים לבית החולים</div>
-      ${F('phone','טלפון נייד', u.phone, 'tel')}
-      ${F('idnum','תעודת זהות', u.idnum, 'text')}
-      ${F('bloodtype','סוג דם', u.bloodtype, 'text', 'A+, O-...')}
-      ${F('allergies','אלרגיות', u.allergies, 'text', 'אם אין — "אין"')}
-      ${F('prevpreg','הריונות / לידות קודמות', u.prevpreg)}
-      ${F('ecname','איש/אשת קשר לחירום', u.ecname)}
-      ${F('ecphone','טלפון לחירום', u.ecphone, 'tel')}
-      <div class="field"><label for="p-birthpref">העדפות ללידה</label><textarea id="p-birthpref" class="inp" placeholder="אפידורל, מוזיקה, מי בחדר...">${esc(u.birthpref||'')}</textarea></div>
+      <div class="lockline mb12"><span>🔒</span><span>הפרטים בכרטיס הזה נשמרים רק בטלפון שלך.</span></div>
+      ${F('phone','טלפון נייד', l.phone, 'tel')}
+      ${F('bloodtype','סוג דם', l.bloodtype, 'text', 'A+, O-...')}
+      ${F('allergies','אלרגיות', l.allergies, 'text', 'אם אין — "אין"')}
+      ${F('prevpreg','הריונות / לידות קודמות', l.prevpreg)}
+      ${F('ecname','איש/אשת קשר לחירום', l.ecname)}
+      ${F('ecphone','טלפון לחירום', l.ecphone, 'tel')}
+      <div class="field"><label for="p-birthpref">העדפות ללידה</label><textarea id="p-birthpref" class="inp" placeholder="אפידורל, מוזיקה, מי בחדר...">${esc(l.birthpref||'')}</textarea></div>
     </div>
 
     <button id="p-save" class="btn btn-pri btn-full mb12" onclick="saveProfile()">💾 שמירה</button>
     <button class="btn btn-ghost btn-full mb12" onclick="printCard()">🖨️ כרטיס רפואי להדפסה</button>
+
+    <div class="card"><div class="card-title">💾 גיבוי</div>
+      <p class="sub mb12">הבדיקות, התרופות והיומן שמורים רק בטלפון הזה. מחליפה טלפון? שומרים גיבוי (למשל בוואטסאפ לעצמך או בדרייב), ובטלפון החדש משחזרים.</p>
+      <button class="btn btn-sec btn-full mb8" onclick="backupData()">שמירת גיבוי</button>
+      <button class="btn btn-ghost btn-full" onclick="restoreData()">שחזור מגיבוי</button>
+    </div>
+
+    ${marketingBox()}
     <button class="btn btn-danger btn-full" onclick="logout()">יציאה מהחשבון</button>
+    ${DISCLAIMER}
+    <p class="legal-links"><a href="legal.html#terms" target="_blank" rel="noopener">תנאי שימוש</a>·<a href="legal.html#privacy" target="_blank" rel="noopener">פרטיות</a>·<a href="legal.html#accessibility" target="_blank" rel="noopener">נגישות</a></p>
     <p class="small center mt12">שנינו · לטם מחוליה, 2026</p>
   `);
 }
 function medsEditor(){
-  const saved = ST.user.meds || [];
+  const saved = ST.local.meds || [];
   return ST.medsEdit.map((m,i) => `<div class="row mb8">
-      <input class="inp grow" placeholder="שם התרופה" value="${esc(m.name)}" oninput="ST.medsEdit[${i}].name=this.value"/>
-      <input class="inp" style="width:110px;" type="time" value="${esc(m.time||'08:00')}" onchange="ST.medsEdit[${i}].time=this.value"/>
+      <input class="inp grow" aria-label="שם התרופה" placeholder="שם התרופה" value="${esc(m.name)}" oninput="ST.medsEdit[${i}].name=this.value"/>
+      <input class="inp" style="width:110px;" type="time" aria-label="שעה" value="${esc(m.time||'08:00')}" onchange="ST.medsEdit[${i}].time=this.value"/>
       <button class="cbtn" onclick="ST.medsEdit.splice(${i},1);$('meds-edit').innerHTML=medsEditor()" aria-label="הסרה">✕</button></div>
       ${saved.some(s => s.name === m.name && s.time === m.time) && m.name ? `<div class="row mb12" style="gap:6px;"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${gcalLink(m)}">📅 תזכורת ביומן (Google)</a><button class="btn btn-ghost btn-sm" onclick="icsDownload(${i})">📅 אייפון</button></div>` : ''}`).join('')
     + `<button class="link" onclick="ST.medsEdit.push({name:'',time:'08:00'});$('meds-edit').innerHTML=medsEditor()">+ הוספת תרופה</button>`;
@@ -1025,33 +1691,52 @@ function icsDownload(i){
   a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'})); a.download = 'תזכורת-' + m.name + '.ics'; a.click();
 }
 async function saveProfile(){
-  const g = id => $('p-' + id)?.value.trim();
-  const data = {};
-  ['fullName','fund','doctor','clinic','hospital','phone','idnum','bloodtype','allergies','prevpreg','ecname','ecphone','birthpref'].forEach(k => data[k] = g(k));
-  data.dueDate = g('dueDate') || '';
-  if(data.dueDate && !preg(data.dueDate)) return toast('תאריך הלידה לא נראה הגיוני', 'error');
-  if(!data.fullName) return toast('נא להזין שם', 'error');
-  data.meds = ST.medsEdit.filter(m => m.name.trim()).map(m => ({name:m.name.trim(), time:m.time || '08:00'}));
+  const g = id => $('p-' + id)?.value.trim() || '';
+  const fullName = g('fullName'), dueDate = g('dueDate');
+  if(!fullName) return toast('נא להזין שם', 'error');
+  if(dueDate && !preg(dueDate)) return toast('תאריך הלידה לא נראה הגיוני', 'error');
   const btn = $('p-save'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
   try {
-    await api('PUT','/profile', data);
-    Object.assign(ST.user, data); ST.medsEdit = null;
+    if(fullName !== ST.user.fullName || dueDate !== normDate(ST.user.dueDate)){
+      await api('PUT','/profile', {fullName, dueDate});
+      Object.assign(ST.user, {fullName, dueDate});
+      const fresh = await api('GET','/profile').catch(() => null); if(fresh) ST.user.accessEnd = fresh.accessEnd;
+    }
+    LOCAL_FIELDS.forEach(k => ST.local[k] = g(k));
+    ST.local.meds = ST.medsEdit.filter(m => m.name.trim()).map(m => ({name:m.name.trim(), time:m.time || '08:00'}));
+    await saveLocal();
+    ST.medsEdit = null;
+    $('app-avatar').textContent = fullName[0];
     toast('✅ נשמר','success'); render();
   } catch(e){ toast(e.message,'error'); btn.disabled = false; btn.textContent = '💾 שמירה'; }
 }
 
+// ── הסכמה לדיוור — אפשר לשנות בכל עת ──
+function marketingBox(){
+  const on = !!ST.user.marketingOptIn;
+  return `<div class="card"><div class="card-title">📣 עדכונים ומבצעים</div>
+    <label class="row" style="gap:10px;cursor:pointer;font-size:15px;align-items:flex-start;">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="setMarketing(this)" style="width:22px;height:22px;flex-shrink:0;accent-color:var(--cin);"/>
+      <span>אני מסכימ/ה לקבל עדכונים, טיפים ומבצעים בוואטסאפ או במייל</span></label>
+    <div class="hint">אפשר לבטל בכל רגע. בלי הסכמה — לא נשלח שום פרסום.</div></div>`;
+}
+async function setMarketing(el){
+  try { await api('PUT','/profile', {marketing:el.checked}); ST.user.marketingOptIn = el.checked; toast(el.checked ? '✅ נרשמת לעדכונים' : '✅ הוסרת מרשימת העדכונים', 'success'); }
+  catch(e){ el.checked = !el.checked; toast(e.message, 'error'); }
+}
+
 // ── כרטיס רפואי להדפסה ──
 function printCard(){
-  const u = ST.user, p = preg(u.dueDate);
-  const row = (l, v) => v ? `<tr><td>${l}</td><td>${esc(v)}</td></tr>` : '';
+  const u = ST.user, l = ST.local, p = preg(u.dueDate);
+  const row = (lb, v) => v ? `<tr><td>${lb}</td><td>${esc(v)}</td></tr>` : '';
   const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>כרטיס רפואי — ${esc(u.fullName)}</title>
   <style>body{font-family:Arial,sans-serif;padding:24px;max-width:680px;margin:auto;color:#222}h1{color:#C0714F;font-size:22px}h2{font-size:15px;color:#C0714F;border-bottom:2px solid #FAD9C8;padding-bottom:4px;margin-top:20px}table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid #eee;font-size:14px}td:first-child{color:#777;width:40%}.b{margin-top:20px}@media print{.b{display:none}}</style></head><body>
   <h1>כרטיס רפואי — ${esc(u.fullName)}</h1><div style="color:#888;font-size:12px;">הופק מאפליקציית שנינו · ${fmtDate(todayStr())}</div>
-  <h2>הריון</h2><table>${row('תאריך לידה משוער', fmtDate(normDate(u.dueDate)))}${p ? row('שבוע נוכחי', p.weeks + '+' + p.days) : ''}${row('מספר עוברים', u.babies)}${row('הריונות / לידות קודמות', u.prevpreg)}</table>
-  <h2>פרטים אישיים</h2><table>${row('תעודת זהות', u.idnum)}${row('טלפון', u.phone)}${row('קופת חולים', u.fund)}${row('רופא/ה', u.doctor)}${row('מרפאה', u.clinic)}</table>
-  <h2>רפואי</h2><table>${row('סוג דם', u.bloodtype)}${row('אלרגיות', u.allergies)}${row('תרופות', (u.meds||[]).map(m => m.name).join(', '))}</table>
-  <h2>חירום</h2><table>${row('איש/אשת קשר', u.ecname)}${row('טלפון', u.ecphone)}</table>
-  ${u.birthpref ? `<h2>העדפות ללידה</h2><p style="font-size:14px;line-height:1.7;">${esc(u.birthpref)}</p>` : ''}
+  <h2>הריון</h2><table>${row('תאריך לידה משוער', fmtDate(normDate(u.dueDate)))}${p ? row('שבוע נוכחי', p.weeks + '+' + p.days) : ''}${row('מספר עוברים', u.babies)}${row('הריונות / לידות קודמות', l.prevpreg)}</table>
+  <h2>פרטים אישיים</h2><table>${row('טלפון', l.phone)}${row('קופת חולים', l.fund)}${row('רופא/ה', l.doctor)}${row('מרפאה', l.clinic)}${row('בית חולים', l.hospital)}</table>
+  <h2>רפואי</h2><table>${row('סוג דם', l.bloodtype)}${row('אלרגיות', l.allergies)}${row('תרופות', (l.meds||[]).map(m => m.name).join(', '))}</table>
+  <h2>חירום</h2><table>${row('איש/אשת קשר', l.ecname)}${row('טלפון', l.ecphone)}</table>
+  ${l.birthpref ? `<h2>העדפות ללידה</h2><p style="font-size:14px;line-height:1.7;">${esc(l.birthpref)}</p>` : ''}
   <button class="b" onclick="print()" style="padding:12px 24px;font-size:16px;background:#C0714F;color:#fff;border:none;border-radius:99px;">הדפסה / שמירה כ-PDF</button>
   </body></html>`;
   const w = window.open('', '_blank');
@@ -1062,74 +1747,207 @@ function printCard(){
 // ════════════════════════════════════════════════════════════════════════════
 // צד השותף
 // ════════════════════════════════════════════════════════════════════════════
-function renderJoin(prefill){
+function renderJoin(){
   showScreen('scr-join');
   const u = ST.user;
-  if(u.pendingWith){
-    $('join-body').innerHTML = `<div class="card fin center" style="margin-top:20px;"><div style="font-size:48px;">⏳</div>
-      <div class="card-title" style="justify-content:center;">ממתינים לאישור</div>
-      <p class="sub mb12">שלחנו ל${esc(u.pendingWithName || 'בת הזוג')} בקשה. ברגע שהיא תאשר — תראה/י כאן הכול.</p>
-      <button class="btn btn-pri btn-full mb8" onclick="boot()">🔄 בדיקה שוב</button>
-      <button class="btn btn-ghost btn-full" onclick="logout()">יציאה</button></div>`;
-    return;
-  }
-  $('join-body').innerHTML = `<div class="card fin" style="margin-top:20px;">
-    <div class="center"><div style="font-size:48px;">💛</div><div class="card-title" style="justify-content:center;">מצטרפים</div>
-    <p class="sub mb12">הזינו את הקוד שקיבלתם בוואטסאפ.</p></div>
-    <input id="join-code" class="inp mb8" dir="ltr" style="text-align:center;font-size:24px;letter-spacing:6px;text-transform:uppercase;" maxlength="6" value="${esc(prefill||'')}" placeholder="ABC123"/>
-    <div id="join-err" class="err mb8"></div>
-    <button id="join-btn" class="btn btn-pri btn-full mb8" onclick="doJoin()">שליחת בקשת חיבור</button>
+  $('join-body').innerHTML = `<div class="card fin center" style="margin-top:20px;"><div style="font-size:48px;">⏳</div>
+    <div class="card-title" style="justify-content:center;">ממתינים לאישור</div>
+    <p class="sub mb12">שלחנו ל${esc(u.pendingWithName || 'בת הזוג')} בקשה. ברגע שהיא תאשר — תראה/י כאן הכול.</p>
+    <button class="btn btn-pri btn-full mb8" onclick="boot()">🔄 בדיקה שוב</button>
     <button class="btn btn-ghost btn-full" onclick="logout()">יציאה</button></div>`;
 }
-async function doJoin(){
-  const code = $('join-code').value.trim().toUpperCase();
-  if(code.length < 6) return $('join-err').textContent = 'הקוד בן 6 תווים';
-  $('join-btn').disabled = true;
-  try {
-    const r = await api('POST','/partner/join',{code});
-    sessionStorage.removeItem('shn_join');
-    ST.user.role = 'partner'; ST.user.pendingWith = 'x'; ST.user.pendingWithName = r.ownerName;
-    renderJoin();
-  } catch(e){ $('join-err').textContent = e.message; $('join-btn').disabled = false; }
-}
 async function loadPartner(){ try { ST.mom = (await api('GET','/partner/data')).mom; } catch { ST.mom = null; } }
-
 function tabHomePartner(){
   const m = ST.mom;
   if(!m) return page(`<div class="card center"><p class="sub">החיבור לא פעיל כרגע.</p><button class="btn btn-pri mt8" onclick="refreshPartner()">רענון</button></div>`);
-  const t = m.today;
   page(`
     ${heroCard(m.dueDate, ST.user.fullName, true)}
+    ${letterCard(m.dueDate, true)}
+    ${laborEntry(m.dueDate)}
     ${coupleCard(m.dueDate, true)}
-    ${m.share?.meds && t ? `<div class="card fin"><div class="card-title">📋 היום של ${esc(m.fullName.split(' ')[0])}</div>
-      <div class="row" style="gap:16px;font-size:15px;"><span>👶 ${t.kicks||0} בעיטות</span><span>💧 ${t.water||0} כוסות</span></div>
-      ${(m.meds||[]).map(x => { const done = (t.medsTaken||[]).includes(x.name); return `<div class="med${done?' done':''}" style="cursor:default;margin-top:8px;"><div class="chk">${done?'✓':''}</div><div class="grow"><b>${esc(x.name)}</b><div class="small">${esc(x.time)}</div></div></div>`; }).join('')}
-    </div>` : ''}
     ${testsCard(m.dueDate)}
     ${rightsCard(true)}
     <button class="btn btn-ghost btn-full" onclick="refreshPartner()">🔄 רענון</button>
+    ${DISCLAIMER}
   `);
 }
 async function refreshPartner(){ await loadPartner(); render(); }
-function tabDocsPartner(){
-  const m = ST.mom;
-  if(!m?.share?.docs) return page(`<div class="card center fin"><div style="font-size:40px;">🔒</div><p class="sub">${esc(m?.fullName?.split(' ')[0] || 'בת הזוג')} עוד לא שיתפה את התיק הרפואי.</p></div>`);
-  page(`<div style="font-size:19px;font-weight:700;" class="mb12">📁 התיק הרפואי</div>${(m.docs||[]).map(d => docCard(d, true)).join('') || '<p class="small center">אין בדיקות עדיין</p>'}`);
-}
-function tabJournalPartner(){
-  const m = ST.mom;
-  page(`${m?.share?.journal ? (m.journal||[]).map(e => journalCard(e, true)).join('') || '<p class="small center mb12">היומן ריק</p>'
-      : `<div class="card center fin"><div style="font-size:40px;">🔒</div><p class="sub">היומן פרטי, כל עוד לא שותף.</p></div>`}
-    ${chatCard()}`);
-}
 function tabProfilePartner(){
   const u = ST.user;
   page(`<div class="card center fin"><div style="font-size:44px;">💛</div><div style="font-size:18px;font-weight:700;">${esc(u.fullName)}</div><div class="small" dir="ltr">${esc(u.email)}</div>
       <p class="sub mt8">מחובר/ת ל: <b>${esc(u.partnerName || '')}</b></p></div>
+    <div class="note mb12">🔒 המידע הרפואי שלה נשמר רק בטלפון שלה. מה שהיא תרצה לשתף — היא תשלח לך בוואטסאפ.</div>
+    ${marketingBox()}
     <button class="btn btn-ghost btn-full mb12" onclick="unlink()">ניתוק החיבור</button>
     <button class="btn btn-danger btn-full" onclick="logout()">יציאה מהחשבון</button>
+    <p class="legal-links"><a href="legal.html#terms" target="_blank" rel="noopener">תנאי שימוש</a>·<a href="legal.html#privacy" target="_blank" rel="noopener">פרטיות</a>·<a href="legal.html#accessibility" target="_blank" rel="noopener">נגישות</a></p>
     <p class="small center mt12">שנינו · לטם מחוליה, 2026</p>`);
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+// ניהול — רק ללטם
+// ════════════════════════════════════════════════════════════════════════════
+const NEW = { name:'', email:'', phone:'', note:'' };
+async function openAdmin(){
+  showScreen('scr-admin');
+  $('admin-body').innerHTML = '<div class="center small" style="padding:40px;">טוען...</div>';
+  try { ST.admin = await api('GET','/admin/users'); } catch(e){ ST.admin = []; toast(e.message,'error'); }
+  renderAdmin();
+}
+const waPhone = p => { const d = String(p||'').replace(/\D/g,''); return !d ? '' : d.startsWith('0') ? '972' + d.slice(1) : d; };
+function welcomeMsg(name, email, pw){
+  return `היי ${name.split(' ')[0]} 💛\nברוכה הבאה ל"שנינו" — אפליקציית ההריון של שניכם!\n\nכניסה: ${location.origin}\nאימייל: ${email}\nסיסמה: ${pw}\n\n💡 טיפ: אחרי הכניסה, בתפריט הדפדפן בוחרים "הוספה למסך הבית" — ואז זה נפתח כמו אפליקציה.\nאפשר להיות מחוברת ממכשיר אחד בכל פעם.`;
+}
+function renderAdmin(){
+  const list = ST.admin || [], q = ST.adminQ.trim().toLowerCase();
+  const shown = q ? list.filter(u => (u.fullName + ' ' + u.email + ' ' + u.phone).toLowerCase().includes(q)) : list;
+  const active = list.filter(u => !u.disabled && !u.expired).length;
+  $('admin-count').textContent = `${list.length} חשבונות · ${active} פעילים`;
+  $('admin-body').innerHTML = `
+    <div class="card">
+      <div class="card-title">➕ פתיחת חשבון חדש</div>
+      <div class="field"><label for="n-name">שם מלא</label><input id="n-name" class="inp" value="${esc(NEW.name)}" oninput="NEW.name=this.value"/></div>
+      <div class="field"><label for="n-email">אימייל</label><input id="n-email" class="inp" type="email" dir="ltr" style="text-align:right;" value="${esc(NEW.email)}" oninput="NEW.email=this.value"/></div>
+      <div class="field"><label for="n-phone">טלפון (לשליחה בוואטסאפ)</label><input id="n-phone" class="inp" type="tel" dir="ltr" style="text-align:right;" placeholder="050-0000000" value="${esc(NEW.phone)}" oninput="NEW.phone=this.value"/></div>
+      <div class="field"><label for="n-note">הערה לעצמך (לא חובה)</label><input id="n-note" class="inp" placeholder="שולם בביט 21.11" value="${esc(NEW.note)}" oninput="NEW.note=this.value"/></div>
+      <button id="n-btn" class="btn btn-pri btn-full" onclick="adminCreate()">יצירת החשבון</button>
+      <p class="small mt8">הסיסמה נוצרת אוטומטית ותופיע מיד אחרי היצירה.</p>
+    </div>
+    <input class="inp mb12" aria-label="חיפוש" placeholder="🔍 חיפוש לפי שם, מייל או טלפון" value="${esc(ST.adminQ)}" oninput="ST.adminQ=this.value;renderAdminList()"/>
+    <div id="admin-list">${adminList(shown)}</div>`;
+}
+function renderAdminList(){
+  const q = ST.adminQ.trim().toLowerCase();
+  $('admin-list').innerHTML = adminList(q ? ST.admin.filter(u => (u.fullName + ' ' + u.email + ' ' + u.phone).toLowerCase().includes(q)) : ST.admin);
+}
+function adminList(list){
+  if(!list.length) return '<p class="small center">אין חשבונות עדיין</p>';
+  return list.map(u => {
+    const status = u.disabled ? '<span class="badge" style="color:var(--red);">מושהה</span>'
+      : u.expired ? '<span class="badge" style="color:var(--red);">פג תוקף</span>'
+      : '<span class="badge" style="color:var(--green);">פעיל</span>';
+    return `<div class="urow${u.disabled || u.expired ? ' off' : ''}">
+      <div class="row-sb"><b style="font-size:16px;">${esc(u.fullName)}</b>${status}</div>
+      <div class="small" dir="ltr" style="text-align:right;">${esc(u.email)}${u.phone ? ' · ' + esc(u.phone) : ''}</div>
+      <div class="small">${u.dueDate ? 'לידה: ' + fmtDate(u.dueDate) + ' · ' : 'עוד לא נכנסה · '}${u.accessEnd ? 'בתוקף עד ' + fmtDate(u.accessEnd) : 'תוקף ייקבע לפי תאריך הלידה'}</div>
+      ${u.partnerName ? `<div class="small">💛 מחובר/ת: ${esc(u.partnerName)}</div>` : ''}
+      ${u.note ? `<div class="small">📝 ${esc(u.note)}</div>` : ''}
+      <div class="small">${u.marketing ? '📣 מסכימה לקבל עדכונים' : '🔕 לא לשלוח פרסום'}</div>
+      ${u.lastLoginAt ? `<div class="small">כניסה אחרונה: ${new Date(u.lastLoginAt).toLocaleDateString('he-IL')}</div>` : ''}
+      <div class="ubtns">
+        <button class="btn btn-ghost btn-sm" onclick="adminReset('${u.uid}')">🔑 סיסמה חדשה</button>
+        <button class="btn btn-ghost btn-sm" onclick="adminExtend('${u.uid}')">⏳ הארכה</button>
+        <button class="btn btn-ghost btn-sm" onclick="adminDisable('${u.uid}', ${!u.disabled})">${u.disabled ? '▶️ החזרה' : '⏸️ השהיה'}</button>
+        <button class="btn btn-danger btn-sm" onclick="adminDelete('${u.uid}')">🗑️ מחיקה</button>
+      </div></div>`;
+  }).join('');
+}
+function credModal(name, email, phone, pw, title){
+  const msg = welcomeMsg(name, email, pw);
+  modal(`<div class="center mb12"><div style="font-size:40px;">🎉</div><div class="card-title" style="justify-content:center;">${title}</div></div>
+    <div class="cred mb12">${esc(email)}<br><b style="font-size:20px;letter-spacing:2px;">${esc(pw)}</b></div>
+    <a class="btn btn-wa btn-full mb8" target="_blank" rel="noopener" href="${waLink(msg, waPhone(phone))}">שליחה לה בוואטסאפ</a>
+    <button class="btn btn-ghost btn-full mb8" onclick="navigator.clipboard?.writeText(${esc(JSON.stringify(msg))}).then(()=>toast('הועתק ✅','success'))">העתקת ההודעה</button>
+    <button class="btn btn-ghost btn-full" onclick="closeModal()">סגירה</button>
+    <p class="small center mt8">הסיסמה לא תוצג שוב. אם תאבד — יוצרים סיסמה חדשה.</p>`);
+}
+async function adminCreate(){
+  const name = NEW.name.trim(), email = NEW.email.trim().toLowerCase();
+  if(!name) return toast('נא להזין שם','error');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('אימייל לא תקין','error');
+  const btn = $('n-btn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const r = await api('POST','/admin/users', {name, email, phone:NEW.phone, note:NEW.note});
+    const phone = NEW.phone;
+    Object.assign(NEW, {name:'', email:'', phone:'', note:''});
+    ST.admin = await api('GET','/admin/users').catch(() => ST.admin);
+    renderAdmin();
+    credModal(name, email, phone, r.password, 'החשבון נוצר');
+  } catch(e){ toast(e.message,'error'); btn.disabled = false; btn.textContent = 'יצירת החשבון'; }
+}
+const findU = uid => ST.admin.find(u => u.uid === uid);
+async function adminReset(uid){
+  const u = findU(uid);
+  if(!confirm(`ליצור סיסמה חדשה ל${u.fullName}? היא תנותק מהטלפון ותצטרך להיכנס עם הסיסמה החדשה.`)) return;
+  try { const r = await api('POST',`/admin/users/${uid}/reset`); credModal(u.fullName, u.email, u.phone, r.password, 'סיסמה חדשה'); }
+  catch(e){ toast(e.message,'error'); }
+}
+async function adminExtend(uid){
+  const u = findU(uid);
+  const days = parseInt(prompt(`בכמה ימים להאריך את החשבון של ${u.fullName}?`, '30'));
+  if(!days || days < 1) return;
+  try { await api('POST',`/admin/users/${uid}/extend`, {days}); toast('✅ הוארך','success'); openAdmin(); }
+  catch(e){ toast(e.message,'error'); }
+}
+async function adminDisable(uid, disabled){
+  const u = findU(uid);
+  if(!confirm(disabled ? `להשהות את ${u.fullName}? היא והשותף/ה לא יוכלו להיכנס.` : `להחזיר את ${u.fullName}?`)) return;
+  try { await api('POST',`/admin/users/${uid}/disable`, {disabled}); toast('✅ עודכן','success'); openAdmin(); }
+  catch(e){ toast(e.message,'error'); }
+}
+async function adminDelete(uid){
+  const u = findU(uid);
+  if(prompt(`מחיקה לצמיתות של ${u.fullName} (וגם של השותף/ה).\nלאישור כתבי: מחיקה`) !== 'מחיקה') return;
+  try { await api('DELETE',`/admin/users/${uid}`); toast('נמחק','success'); openAdmin(); }
+  catch(e){ toast(e.message,'error'); }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// אישור תנאים
+// ════════════════════════════════════════════════════════════════════════════
+function showTerms(){ $('terms-chk').checked = false; $('mkt-chk').checked = false; $('terms-err').textContent = ''; showScreen('scr-terms'); }
+async function acceptTerms(){
+  if(!$('terms-chk').checked) return $('terms-err').textContent = 'כדי להמשיך צריך לסמן את האישור';
+  const btn = $('terms-btn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try { await api('PUT','/profile', {acceptTerms:TERMS_VERSION, marketing:$('mkt-chk').checked}); await boot(); }
+  catch(e){ $('terms-err').textContent = e.message; }
+  btn.disabled = false; btn.textContent = 'אישור והמשך';
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// נגישות
+// ════════════════════════════════════════════════════════════════════════════
+const A11Y = (() => { try { return JSON.parse(ls.get('shn_a11y')) || {}; } catch { return {}; } })();
+const SIZES = [1, 1.15, 1.3];
+function a11yApply(){
+  const h = document.documentElement;
+  ['hc','noanim','ul'].forEach(k => { h.classList.toggle(k, !!A11Y[k]); $('a11y-' + k).setAttribute('aria-pressed', !!A11Y[k]); });
+  const z = SIZES[A11Y.size || 0];
+  document.querySelectorAll('.screen, #modal-root').forEach(e => e.style.zoom = z === 1 ? '' : z);
+  $('a11y-size').textContent = '🔠 הגדלת טקסט' + (A11Y.size ? ` (${Math.round(z*100)}%)` : '');
+  ls.set('shn_a11y', JSON.stringify(A11Y));
+}
+function a11ySet(k){
+  if(k === 'size') A11Y.size = ((A11Y.size || 0) + 1) % SIZES.length; else A11Y[k] = !A11Y[k];
+  a11yApply();
+}
+function a11yReset(){ Object.keys(A11Y).forEach(k => delete A11Y[k]); a11yApply(); }
+function a11yToggle(force){
+  const p = $('a11y-panel'), open = force !== undefined ? force : p.classList.contains('hide');
+  p.classList.toggle('hide', !open); $('a11y-btn').setAttribute('aria-expanded', open);
+  if(open) p.querySelector('button').focus();
+}
+// כפתור הנגישות יורד למטה במסכים בלי סרגל לשוניות
+const _show = showScreen;
+showScreen = id => { _show(id); $('a11y-btn').classList.toggle('low', id !== 'scr-app'); };
+// מקלדת: כל רכיב לחיץ שאינו כפתור מקבל פוקוס והפעלה ב-Enter/רווח; Esc סוגר חלונות
+function makeKeyboardable(root){
+  root.querySelectorAll('[onclick]:not(button):not(a):not(input):not(.modal)').forEach(el => {
+    if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if(!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if(el.classList.contains('chip')) el.setAttribute('aria-pressed', el.classList.contains('on'));
+  });
+}
+new MutationObserver(() => makeKeyboardable(document.body)).observe(document.body, {childList:true, subtree:true});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ if(!$('a11y-panel').classList.contains('hide')){ a11yToggle(false); $('a11y-btn').focus(); } else closeModal(); return; }
+  const el = e.target;
+  if((e.key === 'Enter' || e.key === ' ') && el.getAttribute && el.getAttribute('role') === 'button' && el.hasAttribute('onclick') && el.tagName !== 'BUTTON'){
+    e.preventDefault(); el.click();
+  }
+});
+document.addEventListener('click', e => { const p = $('a11y-panel'); if(!p.classList.contains('hide') && !p.contains(e.target) && e.target !== $('a11y-btn')) a11yToggle(false); });
+a11yApply(); makeKeyboardable(document.body);
 
 boot();
 </script>
