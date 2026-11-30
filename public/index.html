@@ -202,7 +202,7 @@ html.ul a,html.ul .link,html.ul button.link{text-decoration:underline!important;
   <div class="subhead"><button class="back" onclick="showScreen('scr-splash')" aria-label="חזרה">→</button><div id="auth-title" style="font-size:17px;font-weight:700;"></div></div>
   <div class="page" style="padding-top:22px;">
     <div class="center mb12" style="font-size:44px;" id="auth-emoji">👶💛</div>
-    <div id="auth-code-wrap" class="field"><label for="auth-code">קוד ההזמנה</label><input id="auth-code" class="inp" dir="ltr" maxlength="6" style="text-align:center;font-size:22px;letter-spacing:6px;text-transform:uppercase;" placeholder="ABC123"/></div>
+    <div id="auth-code-wrap" class="field"><label for="auth-code">קוד ההזמנה</label><input id="auth-code" class="inp" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="characters" style="text-align:center;font-size:22px;letter-spacing:6px;text-transform:uppercase;" placeholder="ABC123"/></div>
     <div id="auth-name-wrap" class="field"><label for="auth-name">שם מלא</label><input id="auth-name" class="inp" autocomplete="name" placeholder="השם שלך"/></div>
     <div class="field"><label for="auth-email">אימייל</label><input id="auth-email" class="inp" type="email" autocomplete="email" inputmode="email" placeholder="your@email.com" dir="ltr" style="text-align:right;"/></div>
     <div class="field"><label for="auth-pw">סיסמה</label>
@@ -687,7 +687,7 @@ function openAuth(mode){
 }
 async function submitAuth(){
   const partner = ST.auth.mode === 'partner';
-  const code = $('auth-code').value.trim().toUpperCase(), name = $('auth-name').value.trim();
+  const code = $('auth-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), name = $('auth-name').value.trim();
   const email = $('auth-email').value.trim(), pw = $('auth-pw').value;
   const err = $('auth-err'); err.textContent = '';
   if(partner && code.length !== 6) return err.textContent = 'קוד ההזמנה בן 6 תווים';
@@ -727,7 +727,7 @@ function showExpired(code){
 const LOCAL_FIELDS = ['fund','doctor','clinic','hospital','phone','bloodtype','allergies','prevpreg','ecname','ecphone','birthpref'];
 async function boot(){
   const join = new URLSearchParams(location.search).get('join');
-  if(join){ sessionStorage.setItem('shn_join', join.toUpperCase().slice(0,6)); history.replaceState(null, '', location.pathname); }
+  if(join){ sessionStorage.setItem('shn_join', join.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)); history.replaceState(null, '', location.pathname); }
   const pendingJoin = sessionStorage.getItem('shn_join');
   $('join-banner').classList.toggle('hide', !pendingJoin);
   if(SALES_WA) $('buy-line').innerHTML = `<br><a class="btn btn-wa btn-full mt8" href="${waLink(SALES_MSG, SALES_WA)}" target="_blank" rel="noopener">💬 לרכישה — כתבי לי בוואטסאפ</a>`;
