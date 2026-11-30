@@ -727,7 +727,17 @@ function showExpired(code){
 const LOCAL_FIELDS = ['fund','doctor','clinic','hospital','phone','bloodtype','allergies','prevpreg','ecname','ecphone','birthpref'];
 async function boot(){
   const join = new URLSearchParams(location.search).get('join');
-  if(join){ sessionStorage.setItem('shn_join', join.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)); history.replaceState(null, '', location.pathname); }
+  if(join){ sessionStorage.setItem('shn_join', join.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)); history.replaceState(null, '', location.pathname);
+    // מישהו כבר מחובר בדפדפן הזה — הקישור מיועד לשותף/ה, אז שואלים מה לעשות
+    if(ls.get('shn_t')){
+      showScreen('scr-splash');
+      modal(`<div class="center"><div style="font-size:44px;">💛</div><div class="card-title" style="justify-content:center;">זה קישור הזמנה לשותף/ה</div>
+        <p class="sub mb12">בדפדפן הזה כבר מחובר חשבון של "שנינו". את הקישור צריך לפתוח בטלפון של השותף/ה.</p>
+        <button class="btn btn-pri btn-full mb8" onclick="closeModal();logout(true);openAuth('partner')">להתנתק ולהירשם כשותף/ה</button>
+        <button class="btn btn-ghost btn-full" onclick="closeModal();sessionStorage.removeItem('shn_join');boot()">להישאר מחובר/ת</button></div>`);
+      return;
+    }
+  }
   const pendingJoin = sessionStorage.getItem('shn_join');
   $('join-banner').classList.toggle('hide', !pendingJoin);
   if(SALES_WA) $('buy-line').innerHTML = `<br><a class="btn btn-wa btn-full mt8" href="${waLink(SALES_MSG, SALES_WA)}" target="_blank" rel="noopener">💬 לרכישה — כתבי לי בוואטסאפ</a>`;
@@ -1561,7 +1571,7 @@ function tabPartner(){
       <div style="font-size:44px;">💛</div><div class="card-title" style="justify-content:center;">בקשת חיבור</div>
       <p class="sub"><b>${esc(p.name)}</b><br><span dir="ltr">${esc(p.email)}</span><br>רוצה להתחבר אלייך כשותף/ה.</p>
       <p class="small mt8 mb12">רק אם זה האדם שהזמנת — אשרי.</p>
-      <div class="row"><button class="btn btn-green grow" onclick="respond(true)">אישור</button><button class="btn btn-danger grow" onclick="respond(false)">דחייה</button></div></div>`);
+      <div class="row"><button class="btn btn-green grow" onclick="this.disabled=true;respond(true)">אישור</button><button class="btn btn-danger grow" onclick="this.disabled=true;respond(false)">דחייה</button></div></div>`);
   }
   const what = `<div class="card"><div class="card-title">👀 מה השותף/ה רואה?</div>
       <div class="lrow"><div class="ic">✅</div><div class="grow small">השבוע, גודל התינוק, המשימה הזוגית, הבדיקות הקרובות והזכויות</div></div>
@@ -1594,7 +1604,12 @@ async function respond(approve){
     if(!approve) delete ST.user.pendingPartner;
     toast(approve ? '💛 מחוברים!' : 'הבקשה נדחתה', approve ? 'success' : 'info');
     renderTabbar(); tabPartner();
-  } catch(e){ toast(e.message,'error'); }
+  } catch(e){
+    toast(e.message,'error');
+    // ייתכן שהבקשה כבר טופלה (למשל לחיצה כפולה) — מרעננים את המצב מהשרת
+    try { Object.assign(ST.user, await api('GET','/profile')); if(!ST.user.pendingPartner) delete ST.user.pendingPartner; } catch {}
+    renderTabbar(); tabPartner();
+  }
 }
 async function unlink(){
   if(!confirm('לנתק את החיבור? החשבון של השותף/ה יימחק, ואפשר יהיה להזמין מחדש.')) return;
