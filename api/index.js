@@ -171,7 +171,7 @@ app.post('/api/auth/login', async (req, res) => {
 
 // הרשמת בן/בת זוג — רק עם קוד הזמנה תקף של אמא. אחרי ההרשמה האמא מאשרת.
 app.post('/api/auth/register-partner', async (req, res) => {
-  const code = str(req.body.code, 10)?.toUpperCase();
+  const code = (str(req.body.code, 30) || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); // מנקה רווחים ותווים מיותרים
   const name = str(req.body.name, 100), email = str(req.body.email, 200);
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   if (!code) return res.status(400).json({ error: 'נא להזין את קוד ההזמנה' });
